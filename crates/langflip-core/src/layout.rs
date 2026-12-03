@@ -69,6 +69,42 @@ impl Key {
     }
 }
 
+/// A key that types a sign in both layouts, so it ends a word.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Sign {
+    Minus,
+    Equal,
+    Backslash,
+    Slash,
+    /// A digit key with Shift, the key of the digit given: 1 to 9, then 0.
+    ShiftDigit(u8),
+}
+
+impl Sign {
+    /// The sign this key types in the layout, with Shift or without.
+    pub fn char_for(self, shift: bool, lang: Lang) -> char {
+        // Each: English, English with Shift, Russian, Russian with Shift.
+        let (en, en_shift, ru, ru_shift) = match self {
+            Sign::Minus => ('-', '_', '-', '_'),
+            Sign::Equal => ('=', '+', '=', '+'),
+            Sign::Backslash => ('\\', '|', '\\', '/'),
+            Sign::Slash => ('/', '?', '.', ','),
+            Sign::ShiftDigit(d) => {
+                let i = (usize::from(d) + 9) % 10;
+                let en = "!@#$%^&*()".chars().nth(i).unwrap_or('!');
+                let ru = "!\"№;%:?*()".chars().nth(i).unwrap_or('!');
+                (en, en, ru, ru)
+            }
+        };
+        match (lang, shift) {
+            (Lang::En, false) => en,
+            (Lang::En, true) => en_shift,
+            (Lang::Ru, false) => ru,
+            (Lang::Ru, true) => ru_shift,
+        }
+    }
+}
+
 /// One key press: the key and the modifier state that picks its case.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Stroke {
@@ -238,6 +274,15 @@ mod tests {
         let caps = Stroke::new(Key::Comma, false, true);
         assert_eq!(char_for(caps, Lang::Ru), 'Б');
         assert_eq!(char_for(caps, Lang::En), ',');
+    }
+
+    #[test]
+    fn signs_differ_by_layout() {
+        assert_eq!(Sign::ShiftDigit(7).char_for(true, Lang::Ru), '?');
+        assert_eq!(Sign::ShiftDigit(7).char_for(true, Lang::En), '&');
+        assert_eq!(Sign::ShiftDigit(0).char_for(true, Lang::En), ')');
+        assert_eq!(Sign::Slash.char_for(false, Lang::Ru), '.');
+        assert_eq!(Sign::Slash.char_for(true, Lang::En), '?');
     }
 
     #[test]

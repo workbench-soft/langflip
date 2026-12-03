@@ -7,7 +7,7 @@ use std::cell::{Cell, RefCell};
 use std::os::windows::ffi::OsStrExt;
 use std::time::{Duration, Instant};
 
-use langflip_core::{Engine, Fix, Key, Lang, Stroke};
+use langflip_core::{Engine, Fix, Key, Lang, Sign, Stroke};
 use windows::Win32::Foundation::{
     CloseHandle, ERROR_ALREADY_EXISTS, GetLastError, HANDLE, HWND, LPARAM, LRESULT, WPARAM,
 };
@@ -493,6 +493,19 @@ fn key_for_scan(scan: u32) -> Option<Key> {
     })
 }
 
+/// The sign key at this scan code: a key that types a sign in both layouts, or a digit with Shift.
+fn sign_for_scan(scan: u32, shift: bool) -> Option<Sign> {
+    Some(match scan {
+        // The digit keys 1 to 9, then 0.
+        0x02..=0x0B if shift => Sign::ShiftDigit(((scan - 1) % 10) as u8),
+        0x0C => Sign::Minus,
+        0x0D => Sign::Equal,
+        0x2B => Sign::Backslash,
+        0x35 => Sign::Slash,
+        _ => return None,
+    })
+}
+
 fn is_modifier(vk: VIRTUAL_KEY) -> bool {
     matches!(
         vk,
@@ -634,8 +647,12 @@ fn on_key(s: &mut State, info: &KBDLLHOOKSTRUCT, down: bool) -> bool {
         lose_word(s, "shortcut");
         return false;
     }
+    let extended = info.flags.0 & LLKHF_EXTENDED.0 != 0;
+    let shift = pressed(VK_SHIFT);
+    // The numpad "/" shares the scan code of "/" and comes extended.
+    let sign = sign_for_scan(info.scanCode, shift).filter(|_| !extended);
     if s.skip_word {
-        s.skip_word = !matches!(vk, VK_SPACE | VK_RETURN | VK_TAB);
+        s.skip_word = !matches!(vk, VK_SPACE | VK_RETURN | VK_TAB) && sign.is_none();
         s.engine.reset();
         return false;
     }
@@ -643,8 +660,21 @@ fn on_key(s: &mut State, info: &KBDLLHOOKSTRUCT, down: bool) -> bool {
         s.engine.backspace(s.last_end_vk == VK_SPACE);
         return false;
     }
-    let extended = info.flags.0 & LLKHF_EXTENDED.0 != 0;
-    let shift = pressed(VK_SHIFT);
+    if let Some(sign) = sign {
+        s.last_end_vk = vk;
+        let lang = layout(s);
+        let keys = s.engine.word_len();
+        let fix = s.engine.sign(sign, shift, lang);
+        let erase = fix.as_ref().map(|f| f.erase);
+        debug(format_args!(
+            "sign end in {lang:?}: {keys} keys, fix of {erase:?} keys"
+        ));
+        if let Some(fix) = fix {
+            queue(s, fix, None);
+            return true;
+        }
+        return false;
+    }
     // A digit with Shift types other signs in each layout, so it clears the word below.
     let key = key_for_scan(info.scanCode).filter(|k| !extended && !(k.is_digit() && shift));
     if let Some(key) = key {

@@ -65,7 +65,7 @@ flowchart LR
 2. The person presses `d`.
 3. Langflip erases `ghb`, types «прив» and switches to Russian.
 4. The person types the rest of the word, «ет», in Russian.
-5. A word Langflip can't judge from its first letters gets the same fix on Space, Enter or Tab.
+5. A word Langflip can't judge from its first letters gets the same fix on Space, Enter, Tab or a sign such as `?`. The sign comes out as the new layout gives it.
 
 ```mermaid
 sequenceDiagram
@@ -116,14 +116,14 @@ flowchart LR
 
 ## Convert by hand
 
-1. The person typed `yt` (2 keys, so Langflip left it).
+1. The person typed `c` (too close in frequency to «с», so Langflip left it).
 2. The person presses Shift+Pause (Ctrl+Shift+F12 on macOS).
-3. Langflip converts it to «не» and switches the layout.
+3. Langflip converts it to «с» and switches the layout.
 4. A word of 1 or 2 keys joins `fix_words`, and Langflip fixes it on Space from then on.
 
 ```mermaid
 flowchart LR
-    A[ytn and Space] --> B[Shift+Pause] --> C[«нет»]
+    A[c and Space] --> B[Shift+Pause] --> C[«с»]
 ```
 
 ## Pause it

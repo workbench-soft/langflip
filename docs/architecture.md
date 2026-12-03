@@ -80,19 +80,23 @@ sequenceDiagram
 
 1. The hook gets the key and maps its scan code (Windows) or key code (macOS) to a key position. Both follow the physical key, so the layout in use doesn't change the mapping.
 2. A letter key goes into the buffer with its Shift and Caps Lock state. A digit without Shift goes in too, and types the same in both layouts. From the 4th letter the engine asks `decide_prefix`, and the hook swallows the key when a fix comes back. The fix types it in the other layout. One such fix per word.
-3. Space, Enter or Tab ends the word. The engine asks `decide`, unless the word already switched, and the hook swallows the end key when a fix comes back.
+3. Space, Enter or Tab ends the word. The engine asks `decide`, unless the word already switched, and the hook swallows the end key when a fix comes back. A sign key ends it too, through `Engine::sign`: `-`, `=`, `\`, `/` and a digit with Shift. `layout::Sign` knows the sign each layout types on that key, and the fix types the sign of the new layout in place of the swallowed key.
 4. The fix goes out as tagged events: Backspaces, the text as Unicode, the end key if there is one, an end marker. The hook lets tagged events through.
 5. Keys the person presses before the end marker comes back wait in the hook and replay after it. On Windows they replay with an end marker of their own, and keys pressed meanwhile wait behind it. A replayed key that starts a fix of its own holds the keys replayed after it until that fix is typed. They wait up to 500 ms more for the window to take the new layout, on a timer, so the hook keeps running. Until the window reports the new layout, the engine reads its keys in that layout. A Windows fix whose end marker hasn't come back after 1 s, such as one typed while the tray menu was open, lets them go.
 6. On Windows the hook runs again inside a tray call that waits on Explorer, while the state is in use. The pending flag and the held keys sit outside the state, so keys still wait behind a fix. A key the engine missed that way leaves the word as typed until its end key, since a fix would erase too few letters.
 
 ## The decision
 
-1. The typed word in `keep_words` or the dictionary of its layout: keep.
-2. Fewer than 3 keys (`SHORT_KEYS`): fix only when the typed word is in `fix_words`, which Shift+Pause fills. The dictionary of its layout doesn't keep it then.
-3. Fewer than 4 letters (digits don't count): fix only when the swapped word is in its dictionary, with no score. `ytn` turns into «нет», `ьз3` into `mp3`.
-4. Score the typed word and the swapped word: mean log probability per letter from the letter triples, with start and end marks.
-5. Fix when the swapped word is in its dictionary and scores higher, or scores higher by `THRESHOLD` (1.0).
-6. A trailing key that is punctuation in the current layout (`hello,`) is also tried apart from the word.
+1. The typed word in `keep_words`: keep.
+2. Fewer than 3 keys (`SHORT_KEYS`) and in `fix_words`, which Shift+Pause fills: fix.
+3. Fewer than 4 letters (digits don't count), no score:
+   - **Dictionary** fix when the swapped word of 3 keys or more is in its dictionary and the typed one isn't. `ytn` turns into «нет», `ьз3` into `mp3`.
+   - **Frequency** fix when the swapped word is `SHORT_GAP` (2.0) Zipf more frequent than the typed one. A word of 2 or 3 letters needs a Zipf of `SHORT_ZIPF` (3.0), a word of 1 letter needs to be in the dictionary. `z` turns into «я», `пше` into `git`.
+4. The typed word in the dictionary of its layout: keep, unless the swapped word is a dictionary word `KNOWN_GAP` (3.0) Zipf more frequent.
+5. Score the typed word and the swapped word: mean log probability per letter from the letter triples, with start and end marks.
+6. Fix when the swapped word is in its dictionary and scores higher, or scores higher by `THRESHOLD` (1.0).
+7. A trailing key that is punctuation in the current layout (`hello,`) is also tried apart from the word. A trailing key that is a letter here and punctuation in the other layout (`руддщю`) is tried apart from the word too, and turns with it into "hello.". A word as typed that the model knows, such as «шею», keeps its last letter.
+8. A frequency pick comes after a dictionary or score pick, so `ufk.` turns into «галю» and not into «гал.».
 
 While the word is typed, `decide_prefix` judges the keys so far:
 
@@ -104,20 +108,22 @@ A word that was on screen before the caret gets no decision:
 
 1. The engine holds the keys of that word in front of the new ones, with its layout. Backspace right after Space gives it the last word. On Windows `caret.rs` reads up to 40 characters before the caret through UI Automation, on its own thread 40 ms after a click, a sign, a shortcut or a focus change, and `layout::word_before` turns the last word into keys.
 2. New keys stay as typed, in either layout. The engine still holds the word, so they don't get judged as a word of their own.
+3. A reset keeps the word it drops, with the text it has on screen. When the text before the caret still ends with that word, `continue_word` brings it back as it was, keys typed since then included. Chromium apps send a focus event in the middle of a word, and this keeps the word open to a decision.
 
 Right after a fix, `Engine::reject` takes Backspace or Ctrl+Z (Cmd+Z) as a no: the word as typed joins `keep_words`. After a switch while typed, the whole word joins once it ends. `take_lists_changed` tells the platform layer to save `keep_words` and `fix_words`.
 
 ## The model file
 
-`scripts/build_model.py` builds `model/langflip.model` from the `wordfreq` lists: the top 200,000 words per language train the triples, the top 100,000 of 4 letters or more form the dictionary. Words of 2 and 3 letters join it from a Zipf frequency of 4.5, words with digits such as `mp3` from 3.0, and the one letter words come from a list in the script (`a`, `i`; «а», «в», «и», «к», «о», «с», «у», «я»).
+`scripts/build_model.py` builds `model/langflip.model` from the `wordfreq` lists: the top 200,000 words per language train the triples, the top 100,000 of 4 letters or more form the dictionary. Words of 2 and 3 letters join it from a Zipf frequency of 4.5, words with digits such as `mp3` from 3.0, and the one letter words come from a list in the script (`a`, `i`; «а», «в», «и», «к», «о», «с», «у», «я»). Words of 1 to 3 letters outside the dictionary go to a second list from a Zipf of 1.0, for their frequency only.
 
 | Part                               | Format                                                                           |
 | ---------------------------------- | -------------------------------------------------------------------------------- |
-| magic                              | `LFM1`                                                                           |
+| magic                              | `LFM2`                                                                           |
 | per language, English then Russian | 2-byte tag `en` or `ru`                                                          |
 |                                    | u32 length and the alphabet in UTF-8                                             |
 |                                    | (alphabet + 1)³ little-endian f32 log probabilities, index 0 marks the word edge |
-|                                    | u32 length and the dictionary, one word per line                                 |
+|                                    | u32 length and the dictionary: a word, a tab and its Zipf times 10 per line      |
+|                                    | u32 length and the short words outside the dictionary, in the same lines         |
 
 `model/testset.tsv` holds 10,000 dictionary words and 10,000 rarer words per language for `mise run eval`.
 
@@ -171,7 +177,7 @@ The choices that shape Langflip, the most costly to undo first.
 - **Trade-off** a rare word whose first letters start a word of the other language can switch early. Undo puts it back.
 - **Rejected**
   - **Dictionary only** a word outside the dictionary would stay wrong. The score catches it.
-  - **A score for words under 4 letters** a string of 1 to 3 letters scores too noisily. Short words go by the dictionary only.
+  - **A score for words under 4 letters** a string of 1 to 3 letters scores too noisily. Short words go by the dictionary and by word frequency from `wordfreq`.
 - **Cost to undo** medium. A new model touches `decide.rs`, `model.rs`, the build script and the model file format.
 
 ### The fix: tagged Unicode events

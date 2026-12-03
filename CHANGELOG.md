@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Short words by frequency** a word under 4 letters changes on Space when the other layout gives a far more frequent word: `z` turns into «я», `yt` into «не», `пше` into `git`.
+- **Signs end a word** `?`, `!`, `/`, `-` and the other signs end a word as Space does, and come out in the new layout: `rfr&` turns into «как?».
+- **English with a full stop** `руддщю` typed in Russian turns into "hello.".
+- **Focus changes in Chromium apps** a word that such an app interrupts with a focus event still gets its fix.
+
 - **Short words** words of 1 or 2 keys stay as typed. Shift+Pause on such a word converts it and makes Langflip fix it from then on.
 - **Exceptions** Backspace or Ctrl+Z (Cmd+Z on macOS) right after a fix makes the word an exception at once.
 - **A word on screen** letters typed onto it stay as typed, in either layout.

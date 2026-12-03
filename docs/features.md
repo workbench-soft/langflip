@@ -7,12 +7,13 @@ Langflip types a word again in the right layout while the person types it, and s
 - **Where** in any app, from the moment Langflip runs.
 - **Which words** any length, digits included, Russian ЙЦУКЕН or English US QWERTY.
 - **While typed** from the 4th letter, once the typed letters start no dictionary word of their layout and the same keys in the other layout start one there and score higher.
-- **Words of 3 letters** change on Space, Enter or Tab, only when the typed letters are no word of their layout and the other layout gives a word from its dictionary: `ytn` turns into «нет», `еру` into `the`.
-- **Words of 1 or 2 keys** stay as typed, unless they are in `fix_words`. Shift+Pause on such a word converts it and adds it there, so `z` turns into «я» from then on.
-- **Digits** stay in the word: `ьз3` turns into `mp3`. A digit with Shift clears the word.
-- **When it keeps a word** the word as typed is in the dictionary of its layout, or in `keep_words`.
+- **Words under 4 letters** change on Space, Enter, Tab or a sign, when the other layout gives a word at least 100 times as frequent: `z` turns into «я», `yt` into «не», `пше` into `git`. A dictionary word of 3 letters still wins over a typed string that is no word: `ytn` turns into «нет».
+- **Close calls** `c` and «с» differ less than that, so `c` stays. Shift+Pause on a word of 1 or 2 keys converts it and adds it to `fix_words`, and Langflip fixes it from then on.
+- **Signs** `?`, `!`, `/`, `-`, `=`, `\` and the other digit signs end a word as Space does. A fix types the sign as the new layout gives it: `rfr&` turns into «как?», `ghbdtn/` into «привет.».
+- **Digits** stay in the word: `ьз3` turns into `mp3`.
+- **When it keeps a word** the word as typed is in `keep_words`, or in the dictionary of its layout and not 1000 times rarer than the other word.
 - **Backspace or Ctrl+Z after a fix** the first key after a fix being Backspace, or Ctrl+Z (Cmd+Z on macOS), adds the word as typed to `keep_words` at once. The key still reaches the app.
-- **Limits** a rare word outside the dictionary misses about 1.5% of the time in each language. About 1 rare word in 1000 typed right gets changed. Words of 1 or 2 keys no longer change by themselves. `mise run eval` measures both.
+- **Limits** a rare word outside the dictionary misses about 1.5% of the time in each language. About 1 rare word in 1000 typed right gets changed. About 1 rare short word in 100 typed right gets changed, such as `nj` into «то». `mise run eval` measures both.
 
 Spec: [layout-switcher](../specs/layout-switcher.md).
 
@@ -21,7 +22,8 @@ Spec: [layout-switcher](../specs/layout-switcher.md).
 The person comes back to a word and types more letters onto it. Langflip leaves those letters as typed, in either layout.
 
 - **Any layout** «при» plus «ятно» stays «приятно», «привет» plus `cndbt` stays «приветcndbt», «Windows» plus «ом» stays «Windowsом».
-- **How it finds the word** Backspace right after Space brings the last word back, on both systems. On Windows a click, an arrow, a sign or a field change makes Langflip read the word before the caret through UI Automation.
+- **How it finds the word** Backspace right after Space brings the last word back, on both systems. On Windows a click, an arrow, a shortcut or a field change makes Langflip read the word before the caret through UI Automation.
+- **A field change in the middle of a word** some apps, such as ChatGPT and other Chromium apps, report a focus change while the person types. When the text before the caret still ends with the word being typed, Langflip goes on with it and judges it at its end.
 - **Limits** apps without the UI Automation text pattern give no word, and the letters count as a new word. On macOS only Backspace after Space works.
 
 Spec: [layout-switcher](../specs/layout-switcher.md).

@@ -19,7 +19,7 @@ use core_graphics::event::{
     CGEventTapProxy, CGEventType, CallbackResult, EventField, KeyCode,
 };
 use core_graphics::event_source::{CGEventSource, CGEventSourceStateID};
-use langflip_core::{Engine, Fix, Key, Lang, Stroke};
+use langflip_core::{Engine, Fix, Key, Lang, Sign, Stroke};
 use objc2::MainThreadMarker;
 use objc2_app_kit::{NSApplication, NSApplicationActivationPolicy, NSWorkspace};
 
@@ -273,6 +273,32 @@ fn show_keep_words(s: &State) {
 }
 
 /// The key at this US position. Mac key codes follow the key, not the layout.
+/// The sign key at this key code: a key that types a sign in both layouts, or a digit with Shift.
+fn sign_for_code(code: u16, shift: bool) -> Option<Sign> {
+    let digit = match key_for_code(code) {
+        Some(key) if key.is_digit() && shift => Some(key),
+        _ => None,
+    };
+    Some(match code {
+        KeyCode::ANSI_MINUS => Sign::Minus,
+        KeyCode::ANSI_EQUAL => Sign::Equal,
+        KeyCode::ANSI_BACKSLASH => Sign::Backslash,
+        KeyCode::ANSI_SLASH => Sign::Slash,
+        _ => Sign::ShiftDigit(match digit? {
+            Key::Digit1 => 1,
+            Key::Digit2 => 2,
+            Key::Digit3 => 3,
+            Key::Digit4 => 4,
+            Key::Digit5 => 5,
+            Key::Digit6 => 6,
+            Key::Digit7 => 7,
+            Key::Digit8 => 8,
+            Key::Digit9 => 9,
+            _ => 0,
+        }),
+    })
+}
+
 fn key_for_code(code: u16) -> Option<Key> {
     Some(match code {
         KeyCode::ANSI_1 => Key::Digit1,
@@ -408,7 +434,14 @@ fn on_key(s: &mut State, event: &CGEvent, down: bool) -> bool {
         s.engine.backspace(s.last_end_key == KeyCode::SPACE);
         return false;
     }
-    // A digit with Shift types other signs in each layout, so it clears the word below.
+    if let Some(sign) = sign_for_code(code, shift) {
+        s.last_end_key = code;
+        if let Some(fix) = s.engine.sign(sign, shift, current_lang()) {
+            send_fix(s, fix, None);
+            return true;
+        }
+        return false;
+    }
     if let Some(key) = key_for_code(code).filter(|k| !(k.is_digit() && shift)) {
         let caps = flags.contains(CGEventFlags::CGEventFlagAlphaShift);
         if let Some(fix) = s.engine.key(Stroke::new(key, shift, caps), current_lang()) {
