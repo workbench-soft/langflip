@@ -5,7 +5,7 @@
 Langflip fixes a word typed in the wrong keyboard layout. A person types `ghbdtn` with the English layout on, presses Space, and the word turns into «привет». Langflip then switches the layout to Russian for the next words.
 
 - **Languages** Russian (ЙЦУКЕН) and English (US QWERTY).
-- **Word length** words of 3 letters or more. Words of 1 or 2 letters change only when the person added them to `fix_words`.
+- **Word length** words of any length. A word under 4 letters changes only at its end, and only when the other layout gives a far more frequent word: `z` turns into «я», `пше` into `git`. The person can add more short words to `fix_words`.
 - **Systems** Windows 10 and later, macOS 13 and later.
 - **Privacy** no network, no telemetry, no typing log. The current word sits in memory until the next word starts.
 
@@ -32,18 +32,21 @@ The repo is a Cargo workspace.
 
 The platform layer turns each key event into a key position named after the US key (`KeyQ`, `Semicolon`) plus Shift. The core maps a position to a letter in each layout from static tables. `Semicolon` gives `;` in English and `ж` in Russian, so `hf,jnf` stays one word, «работа».
 
-Space, Enter and Tab end a word. Other keys that are a letter in neither layout (digits, `/`, `-`, arrows, Esc) clear it, and so do a mouse click, a shortcut with Ctrl, Alt or Win, and a switch to another window or field.
+Space, Enter and Tab end a word. So do the sign keys, a sign in both layouts: `/`, `-`, `=`, `\` and a digit with Shift. A fix before a sign types the sign as the other layout gives it, so `ghbdtn&` turns into «привет?». Other keys (arrows, Esc, Delete) clear the word, and so do a mouse click, a shortcut with Ctrl, Alt or Win, and a switch to another window or field.
+
+A focus change inside the same app clears the word too, since some apps send one per key. When the text before the caret still ends with that word, the word goes on as if no focus change came.
 
 ### The decision
 
-For each finished word the core builds 2 strings: as typed, and as the same keys give in the other layout.
+For each finished word the core builds 2 strings: as typed, and as the same keys give in the other layout. Each word of the model carries its Zipf frequency from `wordfreq`: 7 for «не», 3 for `git`, 0 for a word the lists lack.
 
-1. Fewer than 4 letters in the other layout, or the typed word in the person's own word list: keep it.
-2. The typed string is in the dictionary of its layout: keep it.
-3. Score both strings: the mean log probability per letter from the letter-triple table of each language, with start and end marks.
-4. Fix it when the other string is in its dictionary and scores higher, or when it scores higher by the threshold.
+1. The typed word is in the person's `keep_words`: keep it.
+2. A word under 4 letters: fix it when the other string is at least 2 Zipf more frequent than the typed one. A word of 2 or 3 letters needs a Zipf of 3 or more, a word of 1 letter needs to be a real one letter word («я», «в», `a`, `i`). A word in `fix_words` gets fixed too.
+3. A longer word in the dictionary of its layout: keep it, unless the other string is a dictionary word at least 3 Zipf more frequent.
+4. Score both strings: the mean log probability per letter from the letter-triple table of each language, with start and end marks.
+5. Fix it when the other string is in its dictionary and scores higher, or when it scores higher by the threshold.
 
-A trailing key that is punctuation in the current layout (`hello,`) is scored both as part of the word and apart from it.
+A trailing key that is punctuation in one layout and a letter in the other (`hello,`, `руддщю`) is scored both as part of the word and apart from it. A comma after an English word typed right stays a comma. A «ю» after an English word typed in Russian turns into a full stop.
 
 ### Fixing
 
@@ -344,3 +347,22 @@ A trailing key that is punctuation in the current layout (`hello,`) is scored bo
   - `windows.rs`, `macos.rs`: Backspace and Ctrl+Z (Cmd+Z) right after a fix call `reject`, and the lists get saved after a change.
 - **Privacy** `settings.toml` holds only the words that became exceptions or that the person converted by hand, as before.
 - **Docs** README, `docs/features.md`, `docs/user-flows.md`, `docs/architecture.md`, `CHANGELOG.md`.
+
+### 2026-12-04 Word frequency decides, short words change at Space, signs end a word
+
+- **Why** the person sees long words left as typed and wrong words caught. They want `git` typed as `пше` and `z` typed for «я» to change once the word ends. They want popular words to win over rare ones.
+- **Audit** `mise run eval` scores single words well: 0.08% to 0.35% misses on dictionary words. The misses come from the way words reach the decision. The decision log of 2026-11-30 to 2026-12-04 gives the counts.
+  - **Focus inside an app** 209 words lost a key to a focus event in the middle, 8% of 2502 finished words. Chromium and Electron apps such as ChatGPT send one with a new child id while the person types. The caret read then found the word on screen, so Langflip kept it as typed.
+  - **Signs** 211 words ended in a key such as `?`, `!` or `/`. Those keys cleared the word with no decision, so `ltkf?` stayed.
+  - **Full stop after English** `hello.` typed in Russian gives `руддщю`. The «ю» is a letter in Russian and a full stop in English, so neither reading passed and the word stayed.
+  - **Short words** words under 4 letters changed only through the dictionary, and words under 3 only through `fix_words`. `git` sits at Zipf 3.4, under the 4.5 the dictionary needs.
+- **Rule** see "The decision". Frequency replaces the dictionary test for words under 4 letters, and lets a very common word beat a rare dictionary word for longer ones. Words under 4 letters still wait for Space.
+- **Changes**
+  - `scripts/build_model.py`: the model file `LFM2` keeps a Zipf byte per dictionary word, and a list of short words with their Zipf. The test set gains the one letter words.
+  - `model.rs`: reads `LFM2`, `zipf` returns a word's frequency.
+  - `decide.rs`: the frequency rules. A trailing «ю», «б» or «ж» after an English word turns into its sign.
+  - `layout.rs`: sign keys with the sign each layout types, Shift included.
+  - `lib.rs`: `Engine::sign` ends a word on a sign key. `reset` keeps the lost word, and `continue_word` brings it back when the screen still ends with it.
+  - `windows.rs`, `macos.rs`: map the sign keys and send them to `Engine::sign`.
+- **Limits** a one letter English word such as `d` turns into «в» at Space. Backspace or Ctrl+Z right after the fix keeps it from then on.
+- **Docs** README, `docs/features.md`, `docs/architecture.md`, `CHANGELOG.md`.
