@@ -56,12 +56,20 @@ fn main() {
                         continue;
                     };
                     words += 1;
-                    if result(&model, &strokes, lang, threshold, gain).is_some() {
+                    // `LIST=1 mise run eval` prints the words behind the current numbers.
+                    let list = !mark.is_empty() && std::env::var_os("LIST").is_some();
+                    if let Some(fix) = result(&model, &strokes, lang, threshold, gain) {
                         false_fixes += 1;
+                        if list {
+                            println!("false fix {tag} {kind} {word} -> {fix}");
+                        }
                     }
                     let fixed = result(&model, &strokes, lang.other(), threshold, gain);
                     if fixed.as_deref() != Some(word) {
                         misses += 1;
+                        if list {
+                            println!("miss {tag} {kind} {word} -> {fixed:?}");
+                        }
                     }
                 }
                 let pct = |n: i32| 100.0 * n as f64 / words.max(1) as f64;

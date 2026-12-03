@@ -12,6 +12,8 @@ pub struct LangModel {
     size: usize,
     log_probs: Vec<f32>,
     dictionary: Dictionary,
+    /// Words of 1 to 3 letters outside the dictionary, kept for their frequency only.
+    short: Dictionary,
 }
 
 /// The words in one string, with the start and end of each. A String per word took 191k heap
@@ -20,16 +22,26 @@ struct Dictionary {
     text: String,
     /// Sorted by word, so a binary search finds a word or the words that start with some letters.
     spans: Vec<(u32, u32)>,
+    /// The Zipf frequency of each word times 10, in the order of `spans`.
+    zipf: Vec<u8>,
 }
 
 impl Dictionary {
+    /// Reads lines of a word, a tab and its Zipf frequency times 10.
     fn new(text: &str) -> Dictionary {
-        let mut words: Vec<&str> = text.split('\n').collect();
+        let mut words: Vec<(&str, u8)> = text
+            .split('\n')
+            .filter(|l| !l.is_empty())
+            .map(|l| match l.split_once('\t') {
+                Some((w, z)) => (w, z.parse().unwrap_or(0)),
+                None => (l, 0),
+            })
+            .collect();
         words.sort_unstable();
         let mut joined = String::with_capacity(text.len());
         let spans = words
             .iter()
-            .map(|w| {
+            .map(|(w, _)| {
                 let start = joined.len() as u32;
                 joined.push_str(w);
                 (start, joined.len() as u32)
@@ -38,6 +50,7 @@ impl Dictionary {
         Dictionary {
             text: joined,
             spans,
+            zipf: words.iter().map(|&(_, z)| z).collect(),
         }
     }
 
@@ -45,10 +58,16 @@ impl Dictionary {
         &self.text[start as usize..end as usize]
     }
 
+    fn find(&self, word: &str) -> Option<usize> {
+        self.spans.binary_search_by(|s| self.word(s).cmp(word)).ok()
+    }
+
     fn contains(&self, word: &str) -> bool {
-        self.spans
-            .binary_search_by(|s| self.word(s).cmp(word))
-            .is_ok()
+        self.find(word).is_some()
+    }
+
+    fn zipf(&self, word: &str) -> Option<f32> {
+        self.find(word).map(|i| f32::from(self.zipf[i]) / 10.0)
     }
 
     fn starts_word(&self, start: &str) -> bool {
@@ -98,6 +117,15 @@ impl LangModel {
 
     pub fn contains(&self, word: &str) -> bool {
         self.dictionary.contains(word)
+    }
+
+    /// The Zipf frequency of a lowercase word: 7 for the most common words, 0 for a word the
+    /// model lacks.
+    pub fn zipf(&self, word: &str) -> f32 {
+        self.dictionary
+            .zipf(word)
+            .or_else(|| self.short.zipf(word))
+            .unwrap_or(0.0)
     }
 
     /// True when some dictionary word starts with these lowercase letters.
@@ -150,7 +178,7 @@ impl<'a> Reader<'a> {
 impl Model {
     pub fn from_bytes(bytes: &[u8]) -> Result<Model, ModelError> {
         let mut r = Reader { bytes };
-        if r.take(4)? != b"LFM1" {
+        if r.take(4)? != b"LFM2" {
             return Err(ModelError("wrong magic"));
         }
         let mut langs = HashMap::new();
@@ -166,6 +194,7 @@ impl Model {
                 .map(|&b| f32::from_le_bytes(b))
                 .collect();
             let dictionary = Dictionary::new(r.text()?);
+            let short = Dictionary::new(r.text()?);
             let index = alphabet
                 .iter()
                 .enumerate()
@@ -176,6 +205,7 @@ impl Model {
                 size,
                 log_probs,
                 dictionary,
+                short,
             };
             langs.insert(tag.to_vec(), model);
         }
@@ -202,7 +232,10 @@ mod tests {
 
     #[test]
     fn the_dictionary_finds_words_and_starts_in_any_order() {
-        let d = Dictionary::new("мир\nhello\nhelp\nмирный");
+        let d = Dictionary::new("мир\t45\nhello\t52\nhelp\nмирный\t31");
+        assert_eq!(d.zipf("мир"), Some(4.5));
+        assert_eq!(d.zipf("help"), Some(0.0));
+        assert_eq!(d.zipf("hel"), None);
         assert!(d.contains("help") && d.contains("мир") && d.contains("мирный"));
         assert!(!d.contains("hel") && !d.contains("helps"));
         assert!(d.starts_word("hel") && d.starts_word("мирн"));

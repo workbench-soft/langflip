@@ -5,11 +5,20 @@ use std::collections::HashSet;
 use crate::layout::{Lang, Stroke, in_word, text_for};
 use crate::model::Model;
 
-/// Words with fewer letters wait for the end key and change only to a dictionary word.
+/// Words with fewer letters wait for the end key and change by frequency.
 pub const MIN_LETTERS: usize = 4;
 
-/// Words of fewer keys change only when the person added them to `fix_words`.
+/// Words of fewer keys join `fix_words` when the person converts them by hand.
 pub const SHORT_KEYS: usize = 3;
+
+/// How many Zipf more frequent the other word of a short word must be: 100 times as frequent.
+pub const SHORT_GAP: f32 = 2.0;
+
+/// The lowest Zipf of a word of 2 or 3 letters to change into.
+pub const SHORT_ZIPF: f32 = 3.0;
+
+/// How many Zipf more frequent the other word must be when the typed word is a dictionary word.
+pub const KNOWN_GAP: f32 = 3.0;
 
 /// Digits type the same in both layouts, so only the other keys count.
 pub fn letters(strokes: &[Stroke]) -> usize {
@@ -47,53 +56,86 @@ pub fn decide_with(
     threshold: f32,
 ) -> Option<Choice> {
     let other = current.other();
-    let mut variants = vec![strokes.len()];
-    // "hello," ends in a comma in English, though the same key types «б» in Russian.
-    if let Some(last) = strokes.last()
-        && !in_word(last.key, current)
-    {
-        variants.push(strokes.len() - 1);
+    let n = strokes.len();
+    // Each variant: the keys to judge, and the keys to convert.
+    let mut variants = vec![(n, n)];
+    if let Some(last) = strokes.last() {
+        // "hello," ends in a comma in English, though the same key types «б» in Russian.
+        if !in_word(last.key, current) {
+            variants.push((n - 1, n - 1));
+        // "руддщю" is "hello." typed in Russian: the «ю» turns into the full stop too.
+        } else if !in_word(last.key, other) && n > 1 {
+            variants.push((n - 1, n));
+        }
     }
 
+    let (cur, oth) = (model.lang(current), model.lang(other));
+    let whole_zipf = cur.zipf(&text_for(strokes, current).to_lowercase());
+    // Each pick: the keys to convert, a dictionary word, the score gain, and whether only the
+    // frequency of a short word chose it. A frequency pick comes last, so "ufk." stays «галю».
     let mut scored = Vec::new();
-    for &len in &variants {
+    for (len, convert) in variants {
         let part = &strokes[..len];
-        if letters(part) == 0 {
+        // «шею» is a word as typed, so its «ю» stays a letter.
+        if letters(part) == 0 || (convert > len && whole_zipf > 0.0) {
             continue;
         }
         let typed = text_for(part, current).to_lowercase();
-        let short = part.len() < SHORT_KEYS;
-        if keep_words.contains(&typed) || (!short && model.lang(current).contains(&typed)) {
+        if keep_words.contains(&typed) {
             return None;
         }
-        let swapped = text_for(part, other).to_lowercase();
+        let typed_known = cur.contains(&typed);
         if !part.iter().all(|s| in_word(s.key, other)) {
-            continue;
-        }
-        // A word of 1 or 2 keys changes only when the person asked for it.
-        if short {
-            if fix_words.contains(&typed) {
-                scored.push((len, true, f32::INFINITY));
+            if typed_known && part.len() >= SHORT_KEYS {
+                return None;
             }
             continue;
         }
-        let typed_score = model.lang(current).score(&typed);
-        let swapped_score = model.lang(other).score(&swapped);
-        let known = model.lang(other).contains(&swapped);
-        // A short word scores too noisily: only the dictionary decides it.
+        let swapped = text_for(part, other).to_lowercase();
+        let swapped_known = oth.contains(&swapped);
+        let gap = oth.zipf(&swapped) - cur.zipf(&typed);
+        if part.len() < SHORT_KEYS && fix_words.contains(&typed) {
+            scored.push((convert, true, f32::INFINITY, false));
+            continue;
+        }
+        // A short word scores too noisily: frequency decides it, at its end only.
         if letters(part) < MIN_LETTERS {
-            if known {
-                scored.push((len, true, f32::INFINITY));
+            // A one letter word of the other layout is in its dictionary: «я», «в», "a", "i".
+            let target = match letters(part) {
+                1 => swapped_known,
+                _ => oth.zipf(&swapped) >= SHORT_ZIPF,
+            };
+            let by_dict = part.len() >= SHORT_KEYS && swapped_known && !typed_known;
+            if by_dict {
+                scored.push((convert, true, f32::INFINITY, false));
+            } else if target && gap >= SHORT_GAP {
+                scored.push((convert, true, f32::INFINITY, true));
+            } else if typed_known && part.len() >= SHORT_KEYS {
+                return None;
             }
             continue;
         }
-        scored.push((len, known, swapped_score - typed_score));
+        if typed_known {
+            // A rare dictionary word gives way only to a far more frequent one.
+            if swapped_known && gap >= KNOWN_GAP {
+                scored.push((convert, true, f32::INFINITY, false));
+                continue;
+            }
+            return None;
+        }
+        let gain = oth.score(&swapped) - cur.score(&typed);
+        scored.push((convert, swapped_known, gain, false));
     }
 
     let pick = scored
         .iter()
-        .find(|&&(_, known, gain)| known && gain > 0.0)
-        .or_else(|| scored.iter().find(|&&(_, _, gain)| gain > threshold))?;
+        .find(|&&(_, known, gain, freq)| known && gain > 0.0 && !freq)
+        .or_else(|| {
+            scored
+                .iter()
+                .find(|&&(_, _, gain, freq)| gain > threshold && !freq)
+        })
+        .or_else(|| scored.iter().find(|&&(.., freq)| freq))?;
     let len = pick.0;
     let mut text = text_for(&strokes[..len], other);
     text.push_str(&text_for(&strokes[len..], current));

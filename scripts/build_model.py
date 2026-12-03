@@ -25,6 +25,8 @@ SHORT_ZIPF = 4.5
 ONE_LETTER = {"en": "ai", "ru": "авикосуя"}
 # Words with digits, such as "mp3", join the dictionary from this Zipf frequency up.
 DIGIT_ZIPF = 3.0
+# Short words outside the dictionary keep their Zipf from this value up, for the frequency rule.
+SHORT_FREQ_ZIPF = 1.0
 # Add-k smoothing keeps a triple the corpus lacks from scoring minus infinity.
 SMOOTHING = 0.01
 
@@ -62,6 +64,22 @@ def digit_words(lang: str, alphabet: str) -> list[str]:
     ]
 
 
+def with_zipf(words: list[str], lang: str) -> bytes:
+    """One line per word: the word, a tab and its Zipf frequency times 10, sorted by word."""
+    lines = [f"{w}\t{round(zipf_frequency(w, lang, wordlist='large') * 10)}" for w in sorted(set(words))]
+    return "\n".join(lines).encode()
+
+
+def short_freq(lang: str, alphabet: str, dictionary: set[str]) -> list[str]:
+    """Words of 1 to 3 letters outside the dictionary, so a typed `z` or `пше` has a frequency."""
+    letters = set(alphabet)
+    words = [c for c in alphabet if c != "'"]
+    for w in top_n_list(lang, TRAIN_WORDS, wordlist="large"):
+        if 2 <= len(w) <= 3 and set(w) <= letters:
+            words.append(w)
+    return [w for w in words if w not in dictionary and zipf_frequency(w, lang, wordlist="large") >= SHORT_FREQ_ZIPF]
+
+
 def triple_log_probs(words: list[str], lang: str, alphabet: str) -> list[float]:
     import math
 
@@ -83,7 +101,7 @@ def triple_log_probs(words: list[str], lang: str, alphabet: str) -> list[float]:
 
 
 def main() -> None:
-    out = bytearray(b"LFM1")
+    out = bytearray(b"LFM2")
     tests = []
     for lang, alphabet in ALPHABETS.items():
         train = words_for(lang, alphabet, TRAIN_WORDS)
@@ -100,9 +118,11 @@ def main() -> None:
         out += struct.pack("<2sI", lang.encode(), len(encoded)) + encoded
         probs = triple_log_probs(train, lang, alphabet)
         out += struct.pack(f"<{len(probs)}f", *probs)
-        blob = "\n".join(sorted(dictionary)).encode()
-        out += struct.pack("<I", len(blob)) + blob
-        print(f"{lang}: {len(train)} training words, {len(dictionary)} dictionary words")
+        freq = short_freq(lang, alphabet, set(dictionary))
+        for words in (dictionary, freq):
+            blob = with_zipf(words, lang)
+            out += struct.pack("<I", len(blob)) + blob
+        print(f"{lang}: {len(train)} training words, {len(dictionary)} dictionary, {len(freq)} short")
 
     (ROOT / "model").mkdir(exist_ok=True)
     (ROOT / "model" / "langflip.model").write_bytes(out)

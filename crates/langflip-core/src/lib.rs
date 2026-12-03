@@ -396,22 +396,33 @@ mod tests {
     }
 
     #[test]
-    fn words_of_1_or_2_keys_stay_until_the_person_adds_them() {
-        let cases = [
+    fn short_words_change_when_the_other_word_is_far_more_frequent() {
+        for (typed, lang, word) in [
             ("z", Lang::En, "я"),
             ("Z", Lang::En, "Я"),
+            ("d", Lang::En, "в"),
             ("yt", Lang::En, "не"),
             ("nj", Lang::En, "то"),
             ("z,", Lang::En, "я,"),
             ("ш", Lang::Ru, "i"),
             ("шт", Lang::Ru, "in"),
-        ];
+            ("пше", Lang::Ru, "git"),
+            ("пшеб", Lang::Ru, "git,"),
+            ("ерую", Lang::Ru, "the."),
+        ] {
+            assert_eq!(fixed(typed, lang).as_deref(), Some(word), "{typed}");
+        }
+    }
+
+    #[test]
+    fn short_words_close_in_frequency_wait_for_the_person() {
+        // «с» is 1.8 Zipf more frequent than "c": too close to change by itself.
+        let cases = [("c", Lang::En, "с"), ("mm", Lang::En, "ьь")];
         for (typed, lang, _) in cases {
             assert_eq!(fixed(typed, lang), None, "{typed}");
         }
         let mut e = engine();
-        e.fix_words
-            .extend(["z", "yt", "nj", "ш", "шт"].map(String::from));
+        e.fix_words.extend(["c", "mm"].map(String::from));
         for (typed, lang, word) in cases {
             type_word(&mut e, typed, lang).unwrap();
             let last = e.last.as_ref().unwrap();
@@ -420,12 +431,19 @@ mod tests {
     }
 
     #[test]
+    fn a_word_as_typed_keeps_its_last_letter() {
+        // «шею» and «гоню» are Russian words, though "it." and "uf" sit on the same keys.
+        assert_eq!(fixed("шею", Lang::Ru), None);
+        assert_eq!(fixed("ujy.", Lang::En).as_deref(), Some("гоню"));
+    }
+
+    #[test]
     fn convert_adds_a_short_word_to_fix_words() {
         let mut e = engine();
-        assert_eq!(type_word(&mut e, "yt", Lang::En), None);
-        assert_eq!(e.convert(Some(Lang::En)).unwrap().text, "не");
-        assert!(e.fix_words.contains("yt") && e.take_lists_changed());
-        assert!(type_word(&mut e, "yt", Lang::En).is_some());
+        assert_eq!(type_word(&mut e, "c", Lang::En), None);
+        assert_eq!(e.convert(Some(Lang::En)).unwrap().text, "с");
+        assert!(e.fix_words.contains("c") && e.take_lists_changed());
+        assert!(type_word(&mut e, "c", Lang::En).is_some());
 
         // A longer word converted by hand joins no list.
         let mut e = engine();
