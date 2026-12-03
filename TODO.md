@@ -5,7 +5,6 @@
 - [ ] A rerun of Release after the tag push worked but `gh release create` failed sees the tag and publishes nothing. A pipeline change only a live publish proves. [app-audits]
 - [ ] macOS has no stuck-fix timeout, so a failed `post_key` holds every key. No Mac here. [app-audits]
 - [ ] Undo before Space after a switch while typed does nothing. It needs a kept-word state in `Engine` and a save at word end. [app-audits]
-- [ ] `/`, `-` and Shift+digit drop the word with no decision, so «еру.» in the Russian layout stays. Ending the word on them changes what Langflip fixes and needs the smoke test. [app-audits]
 - [ ] macOS doesn't retry the event tap after access is granted, so a restart is needed. No Mac here to test it. [app-audits]
 - [ ] Windows drops a slow keyboard hook with no sign, and Langflip doesn't set it again. Needs a test on a device. [app-audits]
 - [ ] The "update failed" dialog shows when the swap worked and only the restart failed. Changing it changes the message. [app-audits]
@@ -15,6 +14,10 @@
 - [ ] No third-party licence notices ship beside the exe. It needs a tool such as cargo-about and a new release asset. [app-audits]
 - [ ] `actions/checkout@v7` and `workbench-soft/ci/actions/setup@main` aren't pinned to a commit in the release job that reads `RELEASES_TOKEN`. The org setup action is shared, so pin it across all repos at once. [app-audits]
 - [ ] The tray icon ships one 32 px bitmap, so Windows scales it at 125% (20 px) and 250% (40 px). A size per DPI needs a new icon per scale from `tray-icon`. [ux-audit]
+
+## Setup
+
+- [ ] Install the frequency and signs build (6609186), since auto mode refuses to stop the running Langflip: `mise run install` in `C:\WBS\langflip` (denied) [layout-switcher]
 
 ## Other
 
