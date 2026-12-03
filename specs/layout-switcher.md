@@ -366,3 +366,22 @@ A trailing key that is punctuation in one layout and a letter in the other (`hel
   - `windows.rs`, `macos.rs`: map the sign keys and send them to `Engine::sign`.
 - **Limits** a one letter English word such as `d` turns into «в» at Space. Backspace or Ctrl+Z right after the fix keeps it from then on.
 - **Docs** README, `docs/features.md`, `docs/architecture.md`, `CHANGELOG.md`.
+
+### 2026-12-04 Ctrl+Z after a fix keeps working past a focus change, and a window to edit the exceptions
+
+- **Why** the person wants Ctrl+Z after a fix to make an exception each time. They also want a window where they add and remove exceptions with ease, many at once.
+- **Ctrl+Z** the decision log of 2026-12-03 shows Ctrl+Z right after a fix makes an exception. A focus change or a click between the fix and Ctrl+Z cleared the mark of the fix, so Ctrl+Z then made none. Chromium apps send such focus events on their own. The mark now stays until the person types a key, ends a word or goes to another window.
+- **Window** the «Исключения» submenu of the tray gets «Изменить список…» at its top. It opens a window with 2 lists, a word per line:
+  - **Не исправлять** `keep_words`, the words Langflip leaves as typed.
+  - **Всегда исправлять** `fix_words`, the short words Langflip fixes on Space.
+  - **Bulk** the person pastes or deletes many lines at once. Spaces and tabs split words too. Save stores both lists in `settings.toml`, lowercase, with no repeats. Cancel or Esc closes the window with no change.
+  - **No fixes inside** Langflip leaves keys typed into its own windows as typed, so `ghbdtn` goes into the list as typed.
+- **macOS** the item opens `settings.toml`, where both lists sit. No Mac here to build a window on.
+- **Changes**
+  - `lib.rs`: `reset` keeps the mark of the last fix and the word it would keep. `forget_fix` clears it when the window changes.
+  - `exceptions.rs` new: the Windows window, on a thread of its own, as the dialogs run.
+  - `tray.rs`: the menu item and `Action::EditExceptions`.
+  - `windows.rs`: opens the window, takes the saved lists into the engine, and skips its own windows.
+  - `macos.rs`: the item opens the settings file.
+  - `locales/app.yml`: the menu item and the window text in the 9 languages.
+- **Docs** README, `docs/features.md`, `docs/user-flows.md`, `docs/architecture.md`, `CHANGELOG.md`.
