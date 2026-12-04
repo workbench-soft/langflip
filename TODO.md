@@ -18,7 +18,7 @@
 
 ## Setup
 
-- [ ] Install the frequency and signs build (6609186), since auto mode refuses to stop the running Langflip: `mise run install` in `C:\WBS\langflip` (denied) [layout-switcher]
+- [ ] Install the exceptions window build (c8d49b7), since auto mode refuses to stop the running Langflip: `mise run install` in `C:\WBS\langflip` (denied) [layout-switcher]
 
 ## Other
 
