@@ -53,6 +53,26 @@ pub fn open(keep: &[String], fix: &[String], done: Sender<Lists>, main_thread: u
     std::thread::spawn(move || unsafe { run(&keep, &fix, done, main_thread, wake) });
 }
 
+/// The actual editor, with only in-memory data, on the isolated debug fixture's UI thread.
+#[cfg(debug_assertions)]
+pub(crate) fn accessibility_fixture(populated: bool) {
+    let (done, _received) = std::sync::mpsc::channel();
+    let (keep, fix) = if populated {
+        ("workbench\r\nsongfactory", "ghbdtn")
+    } else {
+        ("", "")
+    };
+    unsafe {
+        run(
+            keep,
+            fix,
+            done,
+            windows::Win32::System::Threading::GetCurrentThreadId(),
+            WM_APP + 1,
+        )
+    };
+}
+
 unsafe fn run(keep: &str, fix: &str, done: Sender<Lists>, main_thread: u32, wake: u32) {
     unsafe {
         let Ok(module) = GetModuleHandleW(None) else {

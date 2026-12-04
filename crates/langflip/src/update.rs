@@ -141,19 +141,7 @@ fn check(agent: &ureq::Agent, declined: &mut Option<String>, main_thread: u32) -
         return DAY;
     };
     crate::log::write(format_args!("update {} is out", update.version));
-    let mb = megabytes(update.size, &rust_i18n::locale());
-    let buttons = [
-        (ID_UPDATE, t!("update.now").into_owned()),
-        (ID_LATER, t!("update.later").into_owned()),
-    ];
-    let main = t!("update.found", version = update.version);
-    if dialog::show(
-        &main,
-        &t!("update.details", size = mb),
-        &buttons,
-        TD_INFORMATION_ICON,
-    ) != ID_UPDATE
-    {
+    if prompt(&update.version, update.size) != ID_UPDATE {
         *declined = Some(update.version);
         return DAY;
     }
@@ -165,10 +153,28 @@ fn check(agent: &ureq::Agent, declined: &mut Option<String>, main_thread: u32) -
         }
         Err(e) => {
             crate::log::write(format_args!("update to {} failed: {e}", update.version));
-            dialog::show(&t!("update.failed"), "", &[], TD_WARNING_ICON);
+            failed();
         }
     }
     DAY
+}
+
+pub(crate) fn prompt(version: &str, bytes: u64) -> i32 {
+    let mb = megabytes(bytes, &rust_i18n::locale());
+    let buttons = [
+        (ID_UPDATE, t!("update.now").into_owned()),
+        (ID_LATER, t!("update.later").into_owned()),
+    ];
+    dialog::show(
+        &t!("update.found", version = version),
+        &t!("update.details", size = mb),
+        &buttons,
+        TD_INFORMATION_ICON,
+    )
+}
+
+pub(crate) fn failed() {
+    dialog::show(&t!("update.failed"), "", &[], TD_WARNING_ICON);
 }
 
 /// The size in MB with one decimal, written with a comma in the languages that use one.

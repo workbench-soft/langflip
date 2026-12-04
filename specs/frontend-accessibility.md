@@ -1,0 +1,53 @@
+# Native accessibility
+
+## Scope
+
+Langflip authors Windows tray menus, the exceptions editor and its welcome and
+update dialogs. macOS authors its tray menus; the external settings-file editor
+is platform-owned. Preserve keyboard correction and all existing behavior tests.
+An absent browser frontend does not remove the native accessibility requirement.
+
+## Windows audit
+
+Run independent asynchronous `is accessible` native cases against the actual
+rendered process with Microsoft's pinned Axe.Windows engine. Keep every enabled
+rule, fail empty/failed scans and retain its full reports. Add native UI Automation
+checks for names, roles, selected state, complete control bounds and keyboard
+focus. An assembly-wide guard must reject a new native test suite without its
+dedicated unskipped audit and require a completed scan for each audit case.
+Enumerate every declared data row before execution. A filtered, skipped or
+inconclusive matrix row cannot be covered by another passing row in its suite.
+Exercise the inventory guard with empty, missing, duplicate, repeated and
+undeclared completion controls before running the Windows matrix.
+
+Each case launches an owned debug fixture before Langflip loads personal settings,
+installs a keyboard hook, checks updates or registers autostart. The fixture must
+call the same production menu/dialog/editor builders with made-up in-memory data;
+it must not replace visible controls. Its parent owns and closes only that process.
+Unexpected arguments, absent windows and unfinished startup fail the test.
+
+Exercise empty and populated exceptions, enabled and paused tray menus, the words
+and language submenus, welcome, update available and update failure. Both actual
+Windows colour preferences remain required. Use a disposable GitHub-hosted runner
+for theme changes, restore its original values in cleanup, and never change the
+person's desktop theme. Preserve existing Rust tests and macOS compilation.
+
+## Limits and delivery
+
+Axe.Windows validates the actual Windows UI Automation tree. It does not establish
+pixel contrast or macOS assistive-technology acceptance. Record its exact engine,
+operating system and rendered scenes, with screenshots and complete diagnostics.
+Any unsupported measurement or unrun native platform remains explicit.
+
+Before merge, pass repository lint/tests, Windows native checks and the macOS
+compile on the exact head. Then verify main and the normal release. The new
+Windows installation still follows `AGENTS.md`: auto mode must leave the existing
+Langflip process alone and record `mise run install` in `TODO.md` for the person.
+
+## Sources
+
+- [Windows accessibility testing](https://learn.microsoft.com/en-us/windows/apps/design/accessibility/accessibility-testing).
+- [Native menu control patterns](https://learn.microsoft.com/dotnet/framework/ui-automation/ui-automation-support-for-the-menuitem-control-type).
+- [Axe.Windows automation API](https://github.com/microsoft/axe-windows/blob/v2.4.2/docs/AutomationReference.md).
+- [Axe.Windows 2.4.2 package](https://www.nuget.org/packages/Axe.Windows/2.4.2).
+- [Workspace native rollout contract](https://github.com/workbench-soft/workspace/blob/main/specs/frontend-accessibility.md).

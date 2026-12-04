@@ -18,6 +18,8 @@
 
 ## Setup
 
+- [ ] After the accessibility PR passes and merges, run `mise run install` from the latest `main`, then verify the running process, Run key and Task Scheduler entry. Auto mode does not stop the current Langflip. [accessibility]
+
 - [ ] Install the exceptions window build (c8d49b7), since auto mode refuses to stop the running Langflip: `mise run install` in `C:\WBS\langflip` (denied) [layout-switcher]
 
 ## Other

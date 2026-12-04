@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Accessibility checks** Windows menus and dialogs now have isolated native-tree audits in every supported language and both system colour preferences.
+
 - **Short words by frequency** a word under 4 letters changes on Space when the other layout gives a far more frequent word: `z` turns into «я», `yt` into «не», `пше` into `git`.
 - **Signs end a word** `?`, `!`, `/`, `-` and the other signs end a word as Space does, and come out in the new layout: `rfr&` turns into «как?».
 - **English with a full stop** `руддщю` typed in Russian turns into "hello.".

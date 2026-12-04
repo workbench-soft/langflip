@@ -2,6 +2,8 @@
 
 #![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
 
+#[cfg(all(windows, debug_assertions))]
+mod accessibility_fixture;
 #[cfg(windows)]
 mod autostart;
 #[cfg(windows)]
@@ -36,6 +38,10 @@ rust_i18n::i18n!("locales", fallback = "en");
 static MODEL: &[u8] = include_bytes!("../../../model/langflip.model");
 
 fn main() {
+    #[cfg(all(windows, debug_assertions))]
+    if accessibility_fixture::run() {
+        return;
+    }
     #[cfg(windows)]
     log::log_crashes();
     let (settings, first_start) = settings::Settings::load_first();
