@@ -189,3 +189,73 @@ welcome.body:
   ja: "間違ったキー配列で打った単語を、入力中に直します。Pause で修正を元に戻し、Shift+Pause で単語を手動で変換します。時計の横のアイコンにキー配列が表示されます。クリックで修正のオンとオフを切り替え、右クリックでメニューを開きます。アイコンが ^ の矢印の中に隠れている場合は、タスク バーにドラッグしてください。"
   ko: "잘못된 자판으로 친 단어를 입력하는 동안 고쳐 줘요. Pause는 수정을 되돌리고, Shift+Pause는 단어를 직접 바꿔요. 시계 옆 아이콘이 자판을 보여 줘요. 클릭하면 수정이 꺼지거나 켜지고, 오른쪽 클릭하면 메뉴가 열려요. 아이콘이 ^ 화살표 아래 숨어 있으면 작업 표시줄로 끌어다 놓으세요."
   nb: "Det retter et ord skrevet med feil tastaturoppsett mens du skriver. Pause angrer en retting, og Shift+Pause gjør om et ord for hånd. Ikonet ved klokken viser oppsettet: et klikk slår rettingen av og på, et høyreklikk åpner menyen. Gjemmer ikonet seg under pilen ^, dra det ned på oppgavelinjen."
+menu.keepWordsEdit:
+  en: "&Edit the lists…"
+  ru: "&Изменить списки…"
+  de: "Listen &bearbeiten…"
+  fr: "&Modifier les listes…"
+  es: "&Editar las listas…"
+  zh: "编辑列表…(&E)"
+  ja: "リストを編集…(&E)"
+  ko: "목록 편집…(&E)"
+  nb: "&Rediger listene…"
+exceptions.title:
+  en: Langflip exceptions
+  ru: Исключения Langflip
+  de: Ausnahmen von Langflip
+  fr: Exceptions de Langflip
+  es: Excepciones de Langflip
+  zh: Langflip 例外
+  ja: Langflip の例外
+  ko: Langflip 예외
+  nb: Unntak i Langflip
+exceptions.keep:
+  en: Leave as typed
+  ru: Не исправлять
+  de: Nie korrigieren
+  fr: Ne pas corriger
+  es: No corregir
+  zh: 不要纠正
+  ja: 修正しない
+  ko: 고치지 않기
+  nb: Ikke rett
+exceptions.fix:
+  en: Always fix
+  ru: Всегда исправлять
+  de: Immer korrigieren
+  fr: Toujours corriger
+  es: Corregir siempre
+  zh: 总是纠正
+  ja: 常に修正
+  ko: 항상 고치기
+  nb: Rett alltid
+exceptions.hint:
+  en: One word per line, as you type it. Paste a list to add many at once.
+  ru: Одно слово на строку, как вы его набираете. Вставьте список, чтобы добавить много слов сразу.
+  de: Ein Wort pro Zeile, so wie Sie es tippen. Fügen Sie eine Liste ein, um viele auf einmal hinzuzufügen.
+  fr: Un mot par ligne, tel que vous le tapez. Collez une liste pour en ajouter plusieurs à la fois.
+  es: Una palabra por línea, tal como la escribes. Pega una lista para añadir muchas a la vez.
+  zh: 每行一个词，按你输入的样子写。粘贴一个列表即可一次添加多个。
+  ja: 1 行に 1 単語、入力するとおりに書きます。リストを貼り付けると、まとめて追加できます。
+  ko: 한 줄에 단어 하나, 입력하는 그대로 써요. 목록을 붙여 넣으면 한 번에 여러 개를 추가해요.
+  nb: Ett ord per linje, slik du skriver det. Lim inn en liste for å legge til mange på en gang.
+exceptions.save:
+  en: "&Save"
+  ru: "&Сохранить"
+  de: "&Speichern"
+  fr: "&Enregistrer"
+  es: "&Guardar"
+  zh: "保存(&S)"
+  ja: "保存(&S)"
+  ko: "저장(&S)"
+  nb: "&Lagre"
+exceptions.cancel:
+  en: Cancel
+  ru: Отмена
+  de: Abbrechen
+  fr: Annuler
+  es: Cancelar
+  zh: 取消
+  ja: キャンセル
+  ko: 취소
+  nb: Avbryt

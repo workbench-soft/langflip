@@ -12,7 +12,7 @@ Langflip types a word again in the right layout while the person types it, and s
 - **Signs** `?`, `!`, `/`, `-`, `=`, `\` and the other digit signs end a word as Space does. A fix types the sign as the new layout gives it: `rfr&` turns into «как?», `ghbdtn/` into «привет.».
 - **Digits** stay in the word: `ьз3` turns into `mp3`.
 - **When it keeps a word** the word as typed is in `keep_words`, or in the dictionary of its layout and not 1000 times rarer than the other word.
-- **Backspace or Ctrl+Z after a fix** the first key after a fix being Backspace, or Ctrl+Z (Cmd+Z on macOS), adds the word as typed to `keep_words` at once. The key still reaches the app.
+- **Backspace or Ctrl+Z after a fix** the first key after a fix being Backspace, or Ctrl+Z (Cmd+Z on macOS), adds the word as typed to `keep_words` at once. The key still reaches the app. A focus event or a click inside the same window keeps this working. Another key, Undo or a switch to another window ends it.
 - **Limits** a rare word outside the dictionary misses about 1.5% of the time in each language. About 1 rare word in 1000 typed right gets changed. About 1 rare short word in 100 typed right gets changed, such as `nj` into «то». `mise run eval` measures both.
 
 Spec: [layout-switcher](../specs/layout-switcher.md).
@@ -136,7 +136,7 @@ A right click on the icon opens it.
 
 - **Fix the layout** fixing on or off, the same as a left click on the icon.
 - **Start at sign in** start at login on or off.
-- **Exceptions (N)** the words in `keep_words`. A click on a word removes it, and Langflip fixes it again.
+- **Exceptions (N)** Edit the lists at the top opens the exceptions window. Below it sit the words in `keep_words`. A click on a word removes it, and Langflip fixes it again.
 - **Language** picks the language of the menu and the tooltip: System language, or English, Русский, Deutsch, Français, Español, 中文, 日本語, 한국어, Norsk bokmål. Each language shows under its own name, and a check marks the current one. The menu changes at once, and `settings.toml` keeps the choice.
 - **Open the settings** opens `settings.toml` in the text editor. Langflip reads the change at the next window switch.
 - **Quit** quits.
@@ -145,6 +145,18 @@ A right click on the icon opens it.
 - **System language** the default. The menu and the tooltip speak the system language when it is English, Russian, German, French, Spanish, Chinese, Japanese, Korean or Norwegian, and English otherwise. A new system language shows after the next start.
 
 Spec: [layout-switcher](../specs/layout-switcher.md), [menu-languages](../specs/menu-languages.md).
+
+## Exceptions window
+
+Tray menu, Exceptions, Edit the lists. One window on Windows holds both lists side by side.
+
+- **Leave as typed** `keep_words`. Langflip doesn't change these words.
+- **Always fix** `fix_words`. Langflip fixes these words at their end, at any length.
+- **Many at once** a word per line, or words split by spaces. A pasted list adds them all. Deleted lines leave the list.
+- **Save** writes both lists to `settings.toml` and updates the tray menu. Cancel or Esc drops the changes. A second click on the menu item brings the open window to the front.
+- **macOS** the item opens `settings.toml` in place of a window.
+
+Spec: [layout-switcher](../specs/layout-switcher.md).
 
 ## Decision log
 
@@ -163,6 +175,7 @@ Spec: [layout-switcher](../specs/layout-switcher.md).
 | `enabled`       | fixing on or off                                                         |
 | `excluded_apps` | executable names on Windows (`wow.exe`), app names on macOS (`Terminal`) |
 | `keep_words`    | lowercase words to leave as typed                                        |
+| `fix_words`     | lowercase words, as typed, to fix at their end                           |
 | `language`      | the menu language, such as `de`. No key follows the system language      |
 
 - **Limits** a file with a mistake in it stays as it is. Langflip runs on the defaults and saves no change until the file reads again.

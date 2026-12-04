@@ -56,6 +56,8 @@ pub struct Engine {
     rejected: bool,
     /// The last key was a fix: a Backspace or Ctrl+Z now takes it back.
     after_fix: bool,
+    /// The word as typed that Backspace or Ctrl+Z right after the fix makes an exception.
+    fix_word: Option<String>,
     last: Option<LastWord>,
     pub keep_words: HashSet<String>,
     /// Words of 1 or 2 keys to fix. Shift+Pause adds them.
@@ -83,6 +85,7 @@ impl Engine {
             switched_from: None,
             rejected: false,
             after_fix: false,
+            fix_word: None,
             last: None,
             keep_words,
             fix_words,
@@ -97,7 +100,7 @@ impl Engine {
     /// layout: the platform swallows the key, and the fix types it in the other layout.
     pub fn key(&mut self, stroke: Stroke, current: Option<Lang>) -> Option<Fix> {
         self.last = None;
-        self.after_fix = false;
+        self.forget_fix();
         self.buffer.push(stroke);
         self.shown = match (self.shown.take(), current) {
             (Some(mut s), Some(lang)) => {
@@ -115,6 +118,8 @@ impl Engine {
         self.shown = Some(text.clone());
         self.switched_from = Some(current);
         self.after_fix = true;
+        // A focus change may drop the word before Ctrl+Z: then the keys so far are kept.
+        self.fix_word = Some(layout::text_for(&self.buffer, current).to_lowercase());
         Some(Fix {
             erase: self.buffer.len() - 1,
             text,
@@ -153,13 +158,19 @@ impl Engine {
         if !std::mem::take(&mut self.after_fix) {
             return false;
         }
+        let word = self.fix_word.take();
         if self.switched_from.is_some() {
             self.rejected = true;
-        } else if let Some(last) = self.last.as_ref().filter(|l| l.fixed.is_some()) {
-            let word = layout::text_for(&last.strokes[last.kept..], last.typed_in);
-            self.keep(word.to_lowercase());
+        } else if let Some(word) = word {
+            self.keep(word);
         }
         true
+    }
+
+    /// The person went to another window: a Ctrl+Z there undoes something else.
+    pub fn forget_fix(&mut self) {
+        self.after_fix = false;
+        self.fix_word = None;
     }
 
     /// The word the person rejected while typing it ends: all its keys, as typed, join `keep_words`.
@@ -263,8 +274,8 @@ impl Engine {
                 shown,
             });
         }
+        // A focus change can come between a fix and its Ctrl+Z, so the mark of the fix stays.
         self.last = None;
-        self.after_fix = false;
         self.kept = 0;
         self.word_lang = None;
         self.switched_from = None;
@@ -293,7 +304,7 @@ impl Engine {
         self.last = None;
         self.lost = None;
         self.shown = Some(String::new());
-        self.after_fix = false;
+        self.forget_fix();
         // A second Space ends no word, and the word before it stays out of reach.
         if strokes.is_empty() {
             return None;
@@ -338,6 +349,9 @@ impl Engine {
         });
         let fixed = fix.as_ref().map(|f| f.text.clone());
         self.after_fix = fixed.is_some();
+        self.fix_word = fixed
+            .as_ref()
+            .map(|_| layout::text_for(&strokes[kept..], current).to_lowercase());
         self.last = Some(LastWord {
             strokes,
             kept,
@@ -351,7 +365,7 @@ impl Engine {
 
     /// Puts back the word Langflip just fixed. The second Undo of a word keeps it as typed from now on.
     pub fn undo(&mut self) -> Option<Fix> {
-        self.after_fix = false;
+        self.forget_fix();
         let last = self.last.take()?;
         let fixed = last.fixed?;
         let typed = layout::text_for(&last.strokes[last.kept..], last.typed_in);
@@ -389,7 +403,7 @@ impl Engine {
 
     /// Converts the keys typed of the word being typed, or of the last word, to the other layout.
     pub fn convert(&mut self, current: Option<Lang>) -> Option<Fix> {
-        self.after_fix = false;
+        self.forget_fix();
         if self.buffer.len() > self.kept {
             let current = current?;
             let kept = self.kept;
@@ -644,6 +658,30 @@ mod tests {
         e.reset();
         assert!(e.keep_words.contains("z") && !e.fix_words.contains("z"));
         assert_eq!(type_word(&mut e, "z", Lang::En), None);
+    }
+
+    #[test]
+    fn ctrl_z_after_a_focus_change_still_keeps_the_word() {
+        let mut e = engine();
+        type_word(&mut e, "ytn", Lang::En).unwrap();
+        e.reset();
+        assert!(e.reject());
+        assert!(e.keep_words.contains("ytn"));
+
+        // A switch while typed, then a focus change drops the word before Ctrl+Z.
+        let mut e = engine();
+        for s in layout::strokes_for("ghbd", Lang::En).unwrap() {
+            e.key(s, Some(Lang::En));
+        }
+        e.reset();
+        assert!(e.reject());
+        assert!(e.keep_words.contains("ghbd"));
+
+        // Another window: its Ctrl+Z undoes something else.
+        let mut e = engine();
+        type_word(&mut e, "ytn", Lang::En).unwrap();
+        e.forget_fix();
+        assert!(!e.reject() && e.keep_words.is_empty());
     }
 
     #[test]

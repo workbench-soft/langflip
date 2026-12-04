@@ -5,6 +5,7 @@
 
 use std::cell::{Cell, RefCell};
 use std::os::windows::ffi::OsStrExt;
+use std::sync::mpsc::{Receiver, Sender, channel};
 use std::time::{Duration, Instant};
 
 use langflip_core::{Engine, Fix, Key, Lang, Sign, Stroke};
@@ -61,6 +62,8 @@ const WM_APP_REPLAY: u32 = WM_APP + 2;
 const WM_APP_CARET: u32 = WM_APP + 3;
 /// A start from a shortcut while this copy runs.
 const WM_APP_SHOW: u32 = WM_APP + 4;
+/// The exceptions window saved its lists.
+const WM_APP_LISTS: u32 = WM_APP + 5;
 
 /// A key press or release swallowed while a fix was being typed.
 #[derive(Clone, Copy)]
@@ -107,6 +110,11 @@ struct State {
     caret: Caret,
     /// The latest read asked for. An older answer comes too late and is dropped.
     caret_id: u64,
+    /// The lists the exceptions window saves arrive here.
+    lists: (
+        Sender<crate::exceptions::Lists>,
+        Receiver<crate::exceptions::Lists>,
+    ),
 }
 
 thread_local! {
@@ -159,6 +167,7 @@ impl State {
             settings,
             caret: Caret::start(main_thread, WM_APP_CARET),
             caret_id: 0,
+            lists: channel(),
             self_elevated: process_elevated(unsafe { GetCurrentProcess() }),
             skip_window: false,
             above: false,
@@ -257,6 +266,7 @@ pub fn run(engine: Engine, settings: Settings, first_start: bool) {
                 WM_APP_REPLAY => replay_held(),
                 WM_TIMER if msg.wParam.0 == REPLAY_TIMER.get() => replay_held(),
                 WM_APP_CARET => go_on_with_caret_word(),
+                WM_APP_LISTS => take_lists(),
                 WM_APP_SHOW => {
                     debug(format_args!("a shortcut start asked for the settings"));
                     open_settings();
@@ -363,6 +373,14 @@ fn handle_tray() {
                 show_language(s);
             });
         }
+        Action::EditExceptions => {
+            with_state(|s| {
+                let (keep, fix) = (&s.settings.keep_words, &s.settings.fix_words);
+                let done = s.lists.0.clone();
+                let thread = unsafe { GetCurrentThreadId() };
+                crate::exceptions::open(keep, fix, done, thread, WM_APP_LISTS);
+            });
+        }
         Action::OpenSettings => open_settings(),
         Action::Quit => unsafe { PostQuitMessage(0) },
     }
@@ -419,6 +437,25 @@ fn show_language(s: &State) {
 }
 
 /// Shows the words Langflip keeps in the tray menu.
+/// The exceptions window saved: both lists go to the file and the engine.
+fn take_lists() {
+    with_state(|s| {
+        while let Ok((keep, fix)) = s.lists.1.try_recv() {
+            debug(format_args!(
+                "exceptions saved: {} keep, {} fix",
+                keep.len(),
+                fix.len()
+            ));
+            s.settings.keep_words = keep;
+            s.settings.fix_words = fix;
+            s.settings.save();
+            s.engine.keep_words = s.settings.keep_set();
+            s.engine.fix_words = s.settings.fix_set();
+            show_keep_words(s);
+        }
+    });
+}
+
 fn show_keep_words(s: &State) {
     if let Some(tray) = &s.tray {
         tray.set_keep_words(&s.settings.keep_words);
@@ -634,6 +671,7 @@ fn on_key(s: &mut State, info: &KBDLLHOOKSTRUCT, down: bool) -> bool {
     }
     if !s.settings.enabled || s.skip_window || s.password {
         s.engine.reset();
+        s.engine.forget_fix();
         return false;
     }
     if pressed(VK_CONTROL) || pressed(VK_MENU) || pressed(VK_LWIN) || pressed(VK_RWIN) {
@@ -971,11 +1009,16 @@ fn foreground_changed() {
         }
         reload_settings(s);
         drop_word(s, "window");
+        s.engine.forget_fix();
         s.skip_word = false;
         s.password = false;
         let excluded = app.as_deref().is_some_and(|a| s.settings.is_excluded(a));
         s.above = elevated && !s.self_elevated;
-        s.skip_window = excluded || s.above;
+        // Words typed into the exceptions window go into the lists as typed.
+        let own = app
+            .as_deref()
+            .is_some_and(|a| a.eq_ignore_ascii_case("langflip.exe"));
+        s.skip_window = excluded || s.above || own;
         debug(format_args!(
             "front {hwnd:?} {app:?}, elevated {elevated}, skip {}",
             s.skip_window

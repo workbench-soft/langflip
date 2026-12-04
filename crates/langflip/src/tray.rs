@@ -16,6 +16,8 @@ pub enum Action {
     Autostart(bool),
     /// The person clicked a word in the «Исключения» submenu.
     RemoveKeepWord(String),
+    /// The person asked for the window that edits both word lists.
+    EditExceptions,
     /// The person picked a menu language. `None` follows the system.
     SetLanguage(Option<String>),
     OpenSettings,
@@ -27,6 +29,7 @@ pub struct Tray {
     enabled: CheckMenuItem,
     autostart: CheckMenuItem,
     keep_words: Submenu,
+    edit: MenuItem,
     language: Submenu,
     /// «System language», then a row per language in [`LANGUAGES`].
     languages: Vec<CheckMenuItem>,
@@ -109,6 +112,7 @@ impl Tray {
         for item in &languages[1..] {
             let _ = language_menu.append(item);
         }
+        let edit = MenuItem::new(t!("menu.keepWordsEdit"), true, None);
         let open = MenuItem::new(t!("menu.settings"), true, None);
         let quit = MenuItem::new(t!("menu.quit"), true, None);
         let menu = Menu::new();
@@ -133,6 +137,7 @@ impl Tray {
             enabled: enabled_item,
             autostart: autostart_item,
             keep_words,
+            edit,
             language: language_menu,
             languages,
             open,
@@ -182,6 +187,8 @@ impl Tray {
             Some(Action::SetLanguage(
                 (!code.is_empty()).then(|| code.to_owned()),
             ))
+        } else if id == self.edit.id() {
+            Some(Action::EditExceptions)
         } else if id == self.open.id() {
             Some(Action::OpenSettings)
         } else if id == self.quit.id() {
@@ -207,6 +214,8 @@ impl Tray {
         } else {
             t!("menu.keepWordsHint")
         };
+        let _ = self.keep_words.append(&self.edit);
+        let _ = self.keep_words.append(&PredefinedMenuItem::separator());
         let _ = self.keep_words.append(&MenuItem::new(hint, false, None));
         for word in words {
             let item = MenuItem::with_id(format!("{KEEP_ID}{word}"), word, true, None);
@@ -224,6 +233,7 @@ impl Tray {
         self.autostart.set_text(t!("menu.autostart"));
         self.language.set_text(t!("menu.language"));
         self.languages[0].set_text(t!("menu.languageSystem"));
+        self.edit.set_text(t!("menu.keepWordsEdit"));
         self.open.set_text(t!("menu.settings"));
         self.quit.set_text(t!("menu.quit"));
         self.retip();

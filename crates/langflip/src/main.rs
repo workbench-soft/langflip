@@ -8,6 +8,8 @@ mod autostart;
 mod caret;
 #[cfg(windows)]
 mod dialog;
+#[cfg(windows)]
+mod exceptions;
 mod language;
 #[cfg(windows)]
 mod log;

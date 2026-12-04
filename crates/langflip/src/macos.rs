@@ -180,7 +180,8 @@ extern "C" fn poll_tray(_timer: CFRunLoopTimerRef, _info: *mut c_void) {
                 show_language(s);
             });
         }
-        Action::OpenSettings => {
+        // No Mac window yet: both lists sit in the settings file.
+        Action::EditExceptions | Action::OpenSettings => {
             let _ = std::process::Command::new("open")
                 .arg("-t")
                 .arg(settings::path())
@@ -473,6 +474,7 @@ fn front_app_check(s: &mut State) {
     }
     s.front_pid = pid;
     s.engine.reset();
+    s.engine.forget_fix();
     reload_settings(s);
     let name = app
         .localizedName()

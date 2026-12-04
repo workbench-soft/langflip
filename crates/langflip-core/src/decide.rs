@@ -94,7 +94,7 @@ pub fn decide_with(
         let swapped = text_for(part, other).to_lowercase();
         let swapped_known = oth.contains(&swapped);
         let gap = oth.zipf(&swapped) - cur.zipf(&typed);
-        if part.len() < SHORT_KEYS && fix_words.contains(&typed) {
+        if fix_words.contains(&typed) {
             scored.push((convert, true, f32::INFINITY, false));
             continue;
         }

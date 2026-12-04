@@ -106,6 +106,7 @@ mod tests {
     fn each_key_the_code_asks_for_is_translated() {
         let file = include_str!("../locales/app.yml");
         let code = [
+            include_str!("exceptions.rs"),
             include_str!("tray.rs"),
             include_str!("update.rs"),
             include_str!("welcome.rs"),

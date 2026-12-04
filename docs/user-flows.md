@@ -104,7 +104,7 @@ sequenceDiagram
 3. Langflip puts the word back and switches the layout back.
 4. The next time Langflip fixes the word again. A second Pause puts it back and adds it to the exceptions.
 5. The word shows in the tray menu under Exceptions («Исключения» in Russian). A click on it there removes it.
-6. Backspace or Ctrl+Z (Cmd+Z on macOS) as the first key after a fix adds the word to the exceptions at once. The key still does its job in the app.
+6. Backspace or Ctrl+Z (Cmd+Z on macOS) as the first key after a fix adds the word to the exceptions at once. The key still does its job in the app. A click in the same window between the fix and the key changes nothing.
 
 ```mermaid
 flowchart LR
@@ -112,6 +112,18 @@ flowchart LR
     C -- no --> D[Word as typed, fixed next time]
     C -- yes --> E[Added to keep_words] --> F[Listed in the tray menu]
     F -- click --> G[Removed, fixed again]
+```
+
+## Edit the exceptions
+
+1. The person right-clicks the tray icon, opens Exceptions and picks Edit the lists.
+2. A window shows two lists: Leave as typed and Always fix.
+3. The person pastes words, a word per line, or deletes lines.
+4. Save writes both lists. The tray menu shows the new Leave as typed words at once.
+
+```mermaid
+flowchart LR
+    A[Tray menu] --> B[Edit the lists] --> C[Paste or delete lines] --> D[Save] --> E[settings.toml]
 ```
 
 ## Convert by hand

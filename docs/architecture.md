@@ -38,6 +38,7 @@ flowchart TB
 - **`langflip::update`** on Windows, a thread that asks GitHub for the newest `langflip-v*` release with `ureq`, then swaps the exe with `self-replace` and restarts Langflip.
 - **`langflip::dialog`** the Windows task dialog for the update question and the welcome, looked up in Common Controls 6 at run time.
 - **`langflip::welcome`** on Windows, the dialog of the first start, on a thread of its own so the hooks keep their messages.
+- **`langflip::exceptions`** on Windows, the window with both word lists, on a thread of its own. Save sends the lists over a channel and posts `WM_APP_LISTS` to the main thread, which saves `settings.toml` and updates the engine.
 - **`langflip::theme`** on Windows, lets the tray menu follow a dark system theme through uxtheme.
 - **`langflip::show`** on Windows, the `--show` start of the shortcuts. A second copy signals the event `LocalLangflipShow` and quits. The running copy waits on the event on its own thread and opens `settings.toml`.
 - **`langflip::settings`** `settings.toml` in the user's app data folder.
@@ -88,7 +89,7 @@ sequenceDiagram
 ## The decision
 
 1. The typed word in `keep_words`: keep.
-2. Fewer than 3 keys (`SHORT_KEYS`) and in `fix_words`, which Shift+Pause fills: fix.
+2. The typed word in `fix_words`, at any length: fix. Shift+Pause on a word under 3 keys (`SHORT_KEYS`) and the exceptions window fill it.
 3. Fewer than 4 letters (digits don't count), no score:
    - **Dictionary** fix when the swapped word of 3 keys or more is in its dictionary and the typed one isn't. `ytn` turns into «нет», `ьз3` into `mp3`.
    - **Frequency** fix when the swapped word is `SHORT_GAP` (2.0) Zipf more frequent than the typed one. A word of 2 or 3 letters needs a Zipf of `SHORT_ZIPF` (3.0), a word of 1 letter needs to be in the dictionary. `z` turns into «я», `пше` into `git`.
@@ -110,7 +111,7 @@ A word that was on screen before the caret gets no decision:
 2. New keys stay as typed, in either layout. The engine still holds the word, so they don't get judged as a word of their own.
 3. A reset keeps the word it drops, with the text it has on screen. When the text before the caret still ends with that word, `continue_word` brings it back as it was, keys typed since then included. Chromium apps send a focus event in the middle of a word, and this keeps the word open to a decision.
 
-Right after a fix, `Engine::reject` takes Backspace or Ctrl+Z (Cmd+Z) as a no: the word as typed joins `keep_words`. After a switch while typed, the whole word joins once it ends. `take_lists_changed` tells the platform layer to save `keep_words` and `fix_words`.
+Right after a fix, `Engine::reject` takes Backspace or Ctrl+Z (Cmd+Z) as a no: the word as typed joins `keep_words`. After a switch while typed, the whole word joins once it ends. `take_lists_changed` tells the platform layer to save `keep_words` and `fix_words`. The fixed word stays in `fix_word` past `reset`, so a focus event inside the same window doesn't end Ctrl+Z. A key, Undo, Convert or `forget_fix` on a window change clears it.
 
 ## The model file
 
