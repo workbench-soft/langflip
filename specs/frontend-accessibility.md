@@ -77,3 +77,23 @@ System menu item to the language inventory.
 The unchanged engine also reports menu/separator naming failures and unresolved
 TaskDialog control-type, pattern and system-menu findings. They remain failing;
 these fixture corrections neither exclude native nodes nor change any rule result.
+
+## Real keyboard navigation
+
+The retained `ea7ea60f` Windows run still timed out on all 36 exception-editor
+rows before scanning. The raw trees kept the first field focused. Replace posted
+keyboard messages with paired native `SendInput` events on the disposable runner.
+Before each Tab, prove the focused native control, foreground root and live process
+belong to the fixture. Refuse held modifiers or Tab; do not release another
+process's keys. A partially delivered pair must release its own Tab and preserve
+both the input failure and any cleanup failure.
+
+The editor's private window class must reserve `DLGWINDOWEXTRA` and use
+`DefDlgProcW` for unhandled messages. This provides the default dialog navigation
+used by its existing `IsDialogMessageW` loop. Keep the actual two fields, Save and
+Cancel order, the two-second focus deadline, and every Axe.Windows result.
+Cross-platform input-layout and failure-path checks do not prove native behavior;
+the complete Windows matrix must rerun before this correction is accepted.
+
+- [Private dialog class requirements](https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-defdlgprocw).
+- [Native input delivery and existing key state](https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-sendinput).

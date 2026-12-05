@@ -39,3 +39,4 @@ Fails(() => NativeLocales.Read(catalog, languages.Replace("; 3]", "; 4]")), "dif
 Fails(() => NativeLocales.Read(catalog, languages.Replace("(\"fil\", \"Filipino\"),", "unknown()")), "Unresolved");
 Console.WriteLine("Regional/three-letter locales and five negative locale controls passed.");
 await CleanupProofs.Run();
+InputProofs.Run();

@@ -80,6 +80,7 @@ unsafe fn run(keep: &str, fix: &str, done: Sender<Lists>, main_thread: u32, wake
         };
         let class = WNDCLASSW {
             lpfnWndProc: Some(on_message),
+            cbWndExtra: DLGWINDOWEXTRA as i32,
             hInstance: module.into(),
             hIcon: LoadIconW(Some(module.into()), PCWSTR(1 as _)).unwrap_or_default(),
             hCursor: LoadCursorW(None, IDC_ARROW).unwrap_or_default(),
@@ -275,7 +276,7 @@ unsafe extern "system" fn on_message(
                 PostQuitMessage(0);
                 LRESULT(0)
             }
-            _ => DefWindowProcW(hwnd, msg, wparam, lparam),
+            _ => DefDlgProcW(hwnd, msg, wparam, lparam),
         }
     }
 }

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Exceptions keyboard** Tab navigation uses Windows' dialog handling, and the native audit sends real input only to its owned foreground fixture.
+
 - **Accessibility checks** Windows menus and dialogs now have isolated native-tree audits in every supported language and both system colour preferences.
 
 - **Short words by frequency** a word under 4 letters changes on Space when the other layout gives a far more frequent word: `z` turns into «я», `yt` into «не», `пше` into `git`.

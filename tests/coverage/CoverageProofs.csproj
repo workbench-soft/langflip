@@ -10,5 +10,7 @@
     <Compile Include="../native/AuditInventory.cs" Link="AuditInventory.cs" />
     <Compile Include="../native/NativeLocales.cs" Link="NativeLocales.cs" />
     <Compile Include="../native/CleanupBoundary.cs" Link="CleanupBoundary.cs" />
+    <Compile Include="../native/InputEvent.cs" Link="InputEvent.cs" />
+    <Compile Include="../native/InputDelivery.cs" Link="InputDelivery.cs" />
   </ItemGroup>
 </Project>
