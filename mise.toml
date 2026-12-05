@@ -26,7 +26,7 @@ run = [
   "cargo shear",
   "ruff check",
   "ruff format --check",
-  "shellcheck .github/scripts/next-version.sh .github/scripts/release-gate.sh .github/scripts/release-notes.sh .githooks/pre-push",
+  "shellcheck .github/scripts/next-version.sh .github/scripts/release-gate.sh .github/scripts/release-queries.sh .github/scripts/release-gate-gh.sh .github/scripts/release-notes.sh .githooks/pre-push",
   "shfmt -i 2 -ci -d .github/scripts .githooks",
   "oxfmt --check",
   "actionlint",
