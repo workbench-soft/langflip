@@ -40,15 +40,6 @@ fn a_hook_call_inside_another_drops_the_word() {
     assert!(!word_in_progress());
 }
 
-/// A key press from the keyboard.
-fn press(vk: u32, scan: u32) -> KBDLLHOOKSTRUCT {
-    KBDLLHOOKSTRUCT {
-        vkCode: vk,
-        scanCode: scan,
-        ..Default::default()
-    }
-}
-
 #[test]
 fn a_missed_key_leaves_the_word_as_typed() {
     start();
@@ -62,27 +53,4 @@ fn a_missed_key_leaves_the_word_as_typed() {
     assert!(!word_in_progress());
     with_state(|s| on_key(s, &press(VK_SPACE.0.into(), 0x39), true));
     assert_eq!(with_state(|s| s.skip_word), Some(false));
-}
-
-/// Types the keys at these scan codes and Space in `lang`. Returns the first fix it queued
-/// and the layout that fix switches to. A fix can come before Space, while the word is typed.
-fn type_in(scans: &[u32], lang: Lang) -> Option<(String, Lang)> {
-    start();
-    let fix = with_state(|s| {
-        // The window in front may have another layout, so the test sets the one keys land in.
-        s.expect = Some((lang, Instant::now()));
-        let mut first = None;
-        for &scan in scans {
-            on_key(s, &press(0x41, scan), true);
-            if let Some((fix, _)) = s.queued.take() {
-                s.expect = Some((fix.switch_to, Instant::now()));
-                first = first.or(Some((fix.text, fix.switch_to)));
-            }
-        }
-        on_key(s, &press(VK_SPACE.0.into(), 0x39), true);
-        first.or_else(|| s.queued.take().map(|(fix, _)| (fix.text, fix.switch_to)))
-    });
-    PENDING.set(false);
-    MARKERS.set(0);
-    fix.flatten()
 }

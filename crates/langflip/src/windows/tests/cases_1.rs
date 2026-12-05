@@ -39,15 +39,6 @@ fn a_stuck_fix_lets_the_keys_go() {
     assert_eq!(MARKERS.get(), 0);
 }
 
-/// The end marker of a fix or a replay.
-fn marker() -> KBDLLHOOKSTRUCT {
-    KBDLLHOOKSTRUCT {
-        vkCode: VK_MARKER.into(),
-        dwExtraInfo: TAG_END,
-        ..Default::default()
-    }
-}
-
 #[test]
 fn keys_wait_until_the_held_keys_replay() {
     start();
