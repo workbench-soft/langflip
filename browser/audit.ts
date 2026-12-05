@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "playwright";
+import { recordEvidence } from "./evidence.ts";
 
 export async function audit(page: Page, state: string) {
   const result = await new AxeBuilder({ page })
@@ -17,4 +18,5 @@ export async function audit(page: Page, state: string) {
     true,
     `${state}: horizontal overflow`,
   );
+  await recordEvidence(page, state, result.testEngine.version);
 }

@@ -10,7 +10,8 @@ try {
   for (const colorScheme of ["light", "dark"] as const) {
     for (const width of [1280, 390]) {
       const fixture = await settingsFixture();
-      const page = await browser.newPage({ colorScheme, viewport: { width, height: 900 } });
+      const context = await browser.newContext({ colorScheme, viewport: { width, height: 900 } });
+      const page = await context.newPage();
       const errors: string[] = [];
       page.on("pageerror", (error) => errors.push(error.message));
       try {
@@ -20,7 +21,7 @@ try {
         await permissionStates(page, fixture.url);
         assert.deepEqual(errors, []);
       } finally {
-        await page.close();
+        await context.close();
         await fixture.close();
       }
     }
