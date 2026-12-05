@@ -38,3 +38,4 @@ Fails(() => NativeLocales.Read(catalog.Replace("  fil: Filipino\n", ""), languag
 Fails(() => NativeLocales.Read(catalog, languages.Replace("; 3]", "; 4]")), "differ");
 Fails(() => NativeLocales.Read(catalog, languages.Replace("(\"fil\", \"Filipino\"),", "unknown()")), "Unresolved");
 Console.WriteLine("Regional/three-letter locales and five negative locale controls passed.");
+await CleanupProofs.Run();

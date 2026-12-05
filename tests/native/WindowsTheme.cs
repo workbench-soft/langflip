@@ -26,7 +26,12 @@ internal sealed class WindowsTheme : IDisposable
             }
             Notify();
         }
-        catch { Dispose(); throw; }
+        catch (Exception failure)
+        {
+            try { Dispose(); }
+            catch (Exception cleanup) { throw new AggregateException(failure, cleanup); }
+            throw;
+        }
     }
 
     private static void Notify() => SendMessageTimeout(new IntPtr(0xffff), 0x1a, IntPtr.Zero,
@@ -34,14 +39,21 @@ internal sealed class WindowsTheme : IDisposable
 
     public void Dispose()
     {
-        try
+        var failures = new List<Exception>();
+        void Attempt(Action release)
         {
-            foreach (var (name, previous) in saved)
+            try { release(); }
+            catch (Exception failure) { failures.Add(failure); }
+        }
+        foreach (var (name, previous) in saved)
+            Attempt(() =>
+            {
                 if (previous.value is null) key.DeleteValue(name, false);
                 else key.SetValue(name, previous.value, previous.kind);
-            Notify();
-        }
-        finally { key.Dispose(); }
+            });
+        Attempt(Notify);
+        Attempt(key.Dispose);
+        if (failures.Count > 0) throw new AggregateException(failures);
     }
 
     [DllImport("user32.dll", CharSet = CharSet.Unicode, EntryPoint = "SendMessageTimeoutW")]

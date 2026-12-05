@@ -77,7 +77,7 @@ run = [
 
 [tasks.native-accessibility]
 description = "Audit isolated Windows menus and dialogs through their actual native tree"
-env = { LANGFLIP_A11Y_EXE = "{{config_root}}/target/debug/langflip.exe" }
+env = { LANGFLIP_A11Y_EXE = "{{config_root}}/target/debug/langflip.exe", LANGFLIP_A11Y_OUTPUT = "{{config_root}}/native-artifacts" }
 run = [
   "dotnet restore tests/coverage/CoverageProofs.csproj --locked-mode",
   "dotnet run --project tests/coverage/CoverageProofs.csproj --no-restore",

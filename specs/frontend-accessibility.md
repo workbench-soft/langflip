@@ -51,3 +51,15 @@ Langflip process alone and record `mise run install` in `TODO.md` for the person
 - [Axe.Windows automation API](https://github.com/microsoft/axe-windows/blob/v2.4.2/docs/AutomationReference.md).
 - [Axe.Windows 2.4.2 package](https://www.nuget.org/packages/Axe.Windows/2.4.2).
 - [Workspace native rollout contract](https://github.com/workbench-soft/workspace/blob/main/specs/frontend-accessibility.md).
+
+## First hosted native evidence
+
+PR 72 at `e49bd237` executed all 162 scene, locale and theme rows on Windows.
+None passed: the exception editor did not expose the expected Edit control;
+task dialogs retained an unresolved localized control type; menus reported
+engine failures and an unresolved language selection state. These remain red.
+The first artifact held only the TRX because the test host used another working
+directory for native reports. Use an explicit absolute owned output directory
+and capture raw UIA properties, supported patterns and screenshots on every
+failure before process teardown. This follow-up changes evidence collection;
+it does not reclassify engine results or retry a failed audit.

@@ -9,5 +9,6 @@
   <ItemGroup>
     <Compile Include="../native/AuditInventory.cs" Link="AuditInventory.cs" />
     <Compile Include="../native/NativeLocales.cs" Link="NativeLocales.cs" />
+    <Compile Include="../native/CleanupBoundary.cs" Link="CleanupBoundary.cs" />
   </ItemGroup>
 </Project>
