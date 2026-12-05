@@ -20,7 +20,7 @@ Langflip fixes a word typed in the wrong keyboard layout. Type `ghbd` with the E
 - **Fix** happens while the word is typed, from the 4th letter, as soon as Langflip is sure. Otherwise on Space, Enter or Tab.
 - **Undo** Pause on Windows, Ctrl+F12 on macOS. The word comes back as typed. After the second Undo of the same word it becomes an exception and stays as typed from then on.
 - **Backspace or Ctrl+Z** pressed right after a fix make the word an exception at once, also after a click in the same window. Cmd+Z on macOS.
-- **Exceptions window** Exceptions, then Edit the lists in the tray menu opens two lists: words to leave as typed and words to always fix. A word per line. A pasted list adds many words at once, and deleted lines go from the list. On macOS the item opens the settings file.
+- **Exceptions window** Exceptions, then Edit the lists in the tray menu opens two lists: words to leave as typed and words to always fix. A word per line. A pasted list adds many words at once, and deleted lines go from the list. On macOS the item opens the structured Settings page.
 - **Convert by hand** Shift+Pause on Windows, Ctrl+Shift+F12 on macOS. A word of 1 or 2 keys converted this way gets fixed on Space from then on: `c` turns into «с».
 - **A word on screen** letters typed onto it stay as typed.
 - **Mac keyboards** the top row of a Mac keyboard runs the media keys by default, so F12 there takes fn as well: fn+Ctrl+F12.
@@ -28,7 +28,7 @@ Langflip fixes a word typed in the wrong keyboard layout. Type `ghbd` with the E
 - **Layout** the tray icon shows `EN` or `RU` in navy on a holo foil tile, and its tooltip names it.
 - **Pause** click the tray icon to turn fixing off. The icon turns grey. Click again to turn it on.
 - **Switch the layout** double-click the tray icon to swap Russian and English.
-- **Tray menu** a right click opens it: fixing on and off, start at login, the list of exceptions, the menu language, the settings file, quit. It follows the dark or light Windows theme, and speaks the system language until the Language submenu picks another: English, Russian, German, French, Spanish, Chinese, Japanese, Korean or Norwegian.
+- **Tray menu** a right click opens it: fixing on and off, start at login, the list of exceptions, the menu language, Settings, quit. It follows the dark or light Windows theme, and speaks the system language until the Language submenu picks another: English, Russian, German, French, Spanish, Chinese, Japanese, Korean or Norwegian.
 - **Autostart** the first start turns on start at login, with no question. On Windows a Task Scheduler task backs up the Run key. Uncheck Start at sign in in the tray menu to stop it.
 
 The settings file is `%APPDATA%\Langflip\settings.toml` on Windows and `~/Library/Application Support/Langflip/settings.toml` on macOS. Its keys are in [docs/features.md](docs/features.md).
@@ -38,7 +38,7 @@ The settings file is `%APPDATA%\Langflip\settings.toml` on Windows and `~/Librar
 Double-click `Langflip.cmd` in the repo folder. It builds Langflip, installs it and starts it.
 
 - **Where** `%LOCALAPPDATA%\Programs\Langflip`, for the current user, with no admin rights.
-- **Shortcuts** Langflip appears on the desktop and in the Start menu. A double click while Langflip runs opens its settings file.
+- **Shortcuts** Langflip appears on the desktop and in the Start menu. A double click while Langflip runs opens Settings.
 - **Remove it** Settings, Apps, Installed apps, Langflip, Uninstall. The settings file stays.
 - **Needs** [mise](https://mise.jdx.dev) on `PATH`, then `mise install` once in the repo.
 
@@ -59,7 +59,7 @@ On macOS, allow Langflip (or the terminal running it) in System Settings, Privac
 
 | Command          | What it checks                                                                                                       |
 | ---------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `mise run check` | format, clippy for Windows and macOS, unit tests, the same steps CI runs                                             |
+| `mise run check` | format, strict types, clippy for Windows and macOS, unit and real settings-page tests                                |
 | `mise run eval`  | false fixes and misses of the model on `model/testset.tsv`                                                           |
 | `mise run smoke` | Windows only: runs Langflip and types into a test window. Close Punto Switcher first, and don't type for 10 seconds. |
 
@@ -87,3 +87,20 @@ Each push to `main` that changes code makes a release. `.github/workflows/releas
 ## License
 
 The code is MIT. The model in `model/` comes from [wordfreq](https://github.com/rspeer/wordfreq) data and is under CC BY-SA 4.0, as that data is.
+
+### Change settings and recover
+
+Open **Settings** from the tray to change automatic correction, language, excluded
+apps and the two word lists. Choose **Save changes** to apply the draft. A failed
+save keeps the draft; a conflicting edit asks you to reload before saving again.
+**Advanced: edit settings file** still opens the original TOML file.
+
+A paused tray status opens the same page with a repair message. On macOS, use
+**Open Accessibility** and **Open Input Monitoring**, enable Langflip in both
+panels and choose **Check access again**. Langflip retries the keyboard connection
+while it runs. If macOS still requires a restart, restart Langflip after granting
+access. A malformed settings file stays intact until you repair it and reload.
+
+For a disposable settings-page check without keyboard hooks or autostart changes,
+run the debug app with `--settings-preview <path-to-test-settings.toml>`. The file
+must already exist. This mode prints a local URL and runs until stopped.

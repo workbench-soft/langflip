@@ -7,18 +7,18 @@ Langflip fixes a word typed in the wrong keyboard layout. A person types `ghbdtn
 - **Languages** Russian (ЙЦУКЕН) and English (US QWERTY).
 - **Word length** words of any length. A word under 4 letters changes only at its end, and only when the other layout gives a far more frequent word: `z` turns into «я», `пше` into `git`. The person can add more short words to `fix_words`.
 - **Systems** Windows 10 and later, macOS 13 and later.
-- **Privacy** no network, no telemetry, no typing log. The current word sits in memory until the next word starts.
+- **Privacy** no remote services, telemetry or typing log. The Settings page stays on loopback. The current word sits in memory until the next word starts.
 
 ## User flows
 
 1. **Auto fix** the person types a word in the wrong layout and presses Space, Enter or Tab. Langflip erases the word, types it in the right layout, switches the layout and types the key the person pressed.
 2. **Undo** right after a fix the person presses Pause (Ctrl+F12 on macOS). Langflip puts the word back as typed and stops fixing that word.
 3. **Manual fix** the person presses Shift+Pause (Ctrl+Shift+F12 on macOS). Langflip converts the last word to the other layout, whatever the model says.
-4. **Pause it** a left click on the tray icon turns fixing off and on, and the icon turns grey while off. The right click opens the menu: fixing on and off, start at login, the settings file, quit.
+4. **Pause it** a left click on the tray icon turns fixing off and on, and the icon turns grey while off. The right click opens the menu: fixing on and off, start at login, Settings, quit.
 5. **Autostart** the first start turns on start at login, with no question. The menu turns it off.
 6. **First run on macOS** Langflip asks for Accessibility and Input Monitoring access and opens System Settings at that page.
 7. **First run on Windows** a dialog says Langflip is on, names the Undo and Convert keys and shows where the tray icon sits.
-8. **Shortcut while it runs** a double click on the desktop or Start menu shortcut opens the settings file, since Langflip already runs in the tray.
+8. **Shortcut while it runs** a double click on the desktop or Start menu shortcut opens Settings, since Langflip already runs in the tray.
 
 ## How it works: modules, files, data
 
@@ -385,3 +385,41 @@ A trailing key that is punctuation in one layout and a letter in the other (`hel
   - `macos.rs`: the item opens the settings file.
   - `locales/app.yml`: the menu item and the window text in the 9 languages.
 - **Docs** README, `docs/features.md`, `docs/user-flows.md`, `docs/architecture.md`, `CHANGELOG.md`.
+
+## 2026-12-05 — Settings and recovery
+
+- **Ready means active** the macOS tray stays paused until Accessibility, Input
+  Monitoring and an enabled keyboard event tap are all available. The existing
+  tray timer retries access at most once every two seconds without repeating
+  system permission prompts. A paused status opens the repair page.
+- **Invalid configuration** malformed or unreadable settings pause correction.
+  Reload keeps the previous known word lists and app exclusions until a valid
+  replacement is read. Saving never replaces a malformed original with defaults.
+- **Structured settings** Settings opens a local page with named controls for
+  automatic correction, language, excluded apps and both word lists. Changes
+  apply on Save. Advanced opens the original TOML file for manual editing.
+- **Explicit outcomes** Save confirms only after the atomic file replacement.
+  Failure and unknown results keep the draft. External edits cause a conflict;
+  Reload asks before discarding unsaved changes. Request timeouts are bounded.
+- **Keyboard and display** all controls use native labels, focus indicators and
+  44-pixel buttons. Save restores the initiating control's focus. Errors remain
+  visible and receive focus. The page supports light/dark and narrow viewports,
+  reduced motion and all nine existing menu languages.
+- **Local scope** the page binds only to loopback with a random per-process path.
+  Host and mutating Origin checks, bounded requests and a same-origin content
+  policy keep settings off other sites. No word lists enter logs or remote calls.
+- **Idle cost** the page has no background polling. The server blocks on incoming
+  requests; the native tray avoids repeated icon/status writes when unchanged.
+
+### Verification
+
+Rust tests cover invalid startup, repair without losing lists, stale saves,
+field validation and actual loopback HTTP host/origin/token checks. The browser
+suite starts the real debug executable with `--settings-preview <temporary-file>`;
+that explicit preview starts no keyboard hooks and changes no autostart setting.
+It tests real file saves, retained conflict drafts, malformed-file repair,
+keyboard focus, light/dark phone/desktop layouts and WCAG 2.2 AA rules.
+
+The complete `mise run check` remains the merge gate. The native Windows keyboard
+smoke and macOS permission prompts/tap recovery need their supported desktop
+platforms; compilation or a browser test does not establish those native states.

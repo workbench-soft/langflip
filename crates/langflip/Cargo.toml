@@ -8,6 +8,8 @@ repository.workspace = true
 
 [dependencies]
 langflip-core = { path = "../langflip-core" }
+getrandom = "0.4.3"
+serde_json = "1.0.154"
 rust-i18n = "4.2.4"
 serde = { version = "1.0.229", features = ["derive"] }
 sys-locale = "0.3.2"

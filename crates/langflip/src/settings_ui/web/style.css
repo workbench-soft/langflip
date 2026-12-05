@@ -1,0 +1,99 @@
+:root {
+  color-scheme: light dark;
+  font:
+    1rem/1.5 system-ui,
+    sans-serif;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: Canvas;
+  color: CanvasText;
+}
+main {
+  width: min(100% - 2rem, 42rem);
+  margin: 2rem auto;
+}
+h1 {
+  font-size: 1.8rem;
+}
+h2 {
+  font-size: 1.25rem;
+}
+fieldset,
+#permissions {
+  border: 1px solid GrayText;
+  border-radius: 0.5rem;
+  padding: 1rem;
+  margin: 1rem 0;
+}
+label {
+  display: block;
+  margin-top: 1rem;
+  font-weight: 600;
+}
+.check {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 44px;
+}
+input[type="checkbox"] {
+  width: 24px;
+  height: 24px;
+  flex: none;
+}
+textarea,
+select {
+  display: block;
+  width: 100%;
+  padding: 0.6rem;
+  font: inherit;
+  margin: 0.4rem 0 1rem;
+  border: 1px solid GrayText;
+  background: Field;
+  color: FieldText;
+  border-radius: 0.25rem;
+}
+textarea {
+  resize: vertical;
+  min-height: 6rem;
+}
+button {
+  min-height: 44px;
+  padding: 0.6rem 1rem;
+  margin: 0.3rem 0.3rem 0.3rem 0;
+  font: inherit;
+  cursor: pointer;
+  border: 1px solid ButtonText;
+  border-radius: 0.3rem;
+  background: ButtonFace;
+  color: ButtonText;
+}
+button:disabled {
+  cursor: wait;
+}
+:focus-visible {
+  outline: 3px solid Highlight;
+  outline-offset: 3px;
+}
+#error {
+  border: 2px solid currentColor;
+  padding: 0.75rem;
+}
+#status {
+  min-height: 1.5rem;
+}
+p {
+  overflow-wrap: anywhere;
+}
+[hidden] {
+  display: none !important;
+}
+@media (prefers-reduced-motion: no-preference) {
+  button {
+    transition: background-color 0.12s;
+  }
+}

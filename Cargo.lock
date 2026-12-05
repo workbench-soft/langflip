@@ -991,6 +991,7 @@ version = "0.1.0"
 dependencies = [
  "core-foundation",
  "core-graphics",
+ "getrandom 0.4.3",
  "langflip-core",
  "objc2",
  "objc2-app-kit",
@@ -998,6 +999,7 @@ dependencies = [
  "rust-i18n",
  "self-replace",
  "serde",
+ "serde_json",
  "sys-locale",
  "toml 1.2.3+spec-1.1.0",
  "tray-icon",
