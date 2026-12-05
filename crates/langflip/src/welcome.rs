@@ -9,12 +9,14 @@ pub fn show() {
     if !crate::update::is_release() {
         return;
     }
-    std::thread::spawn(|| {
-        crate::dialog::show(
-            &t!("welcome.title"),
-            &t!("welcome.body"),
-            &[],
-            TD_INFORMATION_ICON,
-        );
-    });
+    std::thread::spawn(message);
+}
+
+pub(crate) fn message() {
+    crate::dialog::show(
+        &t!("welcome.title"),
+        &t!("welcome.body"),
+        &[],
+        TD_INFORMATION_ICON,
+    );
 }

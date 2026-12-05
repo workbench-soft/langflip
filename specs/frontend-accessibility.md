@@ -1,0 +1,99 @@
+# Native accessibility
+
+## Scope
+
+Langflip authors Windows tray menus, the exceptions editor and its welcome and
+update dialogs. macOS authors its tray menus; the external settings-file editor
+is platform-owned. Preserve keyboard correction and all existing behavior tests.
+An absent browser frontend does not remove the native accessibility requirement.
+
+## Windows audit
+
+Run independent asynchronous `is accessible` native cases against the actual
+rendered process with Microsoft's pinned Axe.Windows engine. Keep every enabled
+rule, fail empty/failed scans and retain its full reports. Add native UI Automation
+checks for names, roles, selected state, complete control bounds and keyboard
+focus. An assembly-wide guard must reject a new native test suite without its
+dedicated unskipped audit and require a completed scan for each audit case.
+Enumerate every declared data row before execution. A filtered, skipped or
+inconclusive matrix row cannot be covered by another passing row in its suite.
+Exercise the inventory guard with empty, missing, duplicate, repeated and
+undeclared completion controls before running the Windows matrix.
+
+Each case launches an owned debug fixture before Langflip loads personal settings,
+installs a keyboard hook, checks updates or registers autostart. The fixture must
+call the same production menu/dialog/editor builders with made-up in-memory data;
+it must not replace visible controls. Its parent owns and closes only that process.
+Unexpected arguments, absent windows and unfinished startup fail the test.
+
+Exercise empty and populated exceptions, enabled and paused tray menus, the words
+and language submenus, welcome, update available and update failure. Both actual
+Windows colour preferences remain required. Use a disposable GitHub-hosted runner
+for theme changes, restore its original values in cleanup, and never change the
+person's desktop theme. Preserve existing Rust tests and macOS compilation.
+
+## Limits and delivery
+
+Axe.Windows validates the actual Windows UI Automation tree. It does not establish
+pixel contrast or macOS assistive-technology acceptance. Record its exact engine,
+operating system and rendered scenes, with screenshots and complete diagnostics.
+Any unsupported measurement or unrun native platform remains explicit.
+
+Before merge, pass repository lint/tests, Windows native checks and the macOS
+compile on the exact head. Then verify main and the normal release. The new
+Windows installation still follows `AGENTS.md`: auto mode must leave the existing
+Langflip process alone and record `mise run install` in `TODO.md` for the person.
+
+## Sources
+
+- [Windows accessibility testing](https://learn.microsoft.com/en-us/windows/apps/design/accessibility/accessibility-testing).
+- [Native menu control patterns](https://learn.microsoft.com/dotnet/framework/ui-automation/ui-automation-support-for-the-menuitem-control-type).
+- [Axe.Windows automation API](https://github.com/microsoft/axe-windows/blob/v2.4.2/docs/AutomationReference.md).
+- [Axe.Windows 2.4.2 package](https://www.nuget.org/packages/Axe.Windows/2.4.2).
+- [Workspace native rollout contract](https://github.com/workbench-soft/workspace/blob/main/specs/frontend-accessibility.md).
+
+## First hosted native evidence
+
+PR 72 at `e49bd237` executed all 162 scene, locale and theme rows on Windows.
+None passed: the exception editor did not expose the expected Edit control;
+task dialogs retained an unresolved localized control type; menus reported
+engine failures and an unresolved language selection state. These remain red.
+The first artifact held only the TRX because the test host used another working
+directory for native reports. Use an explicit absolute owned output directory
+and capture raw UIA properties, supported patterns and screenshots on every
+failure before process teardown. This follow-up changes evidence collection;
+it does not reclassify engine results or retry a failed audit.
+
+## Retained Windows evidence
+
+The next exact head `53adb78e` retained 829 artifact entries, including complete
+engine reports, screenshots and raw native trees. The multiline Win32 Edit fields
+actually expose the Document role and Text pattern. Readiness and keyboard checks
+must recognize that native shape and still require both fields, resolved writable
+state, bounds, names and the same Tab order. The menu fixture now uses the actual
+tray icon's owned native window; its extra visible test window previously added a
+System menu item to the language inventory.
+
+The unchanged engine also reports menu/separator naming failures and unresolved
+TaskDialog control-type, pattern and system-menu findings. They remain failing;
+these fixture corrections neither exclude native nodes nor change any rule result.
+
+## Real keyboard navigation
+
+The retained `ea7ea60f` Windows run still timed out on all 36 exception-editor
+rows before scanning. The raw trees kept the first field focused. Replace posted
+keyboard messages with paired native `SendInput` events on the disposable runner.
+Before each Tab, prove the focused native control, foreground root and live process
+belong to the fixture. Refuse held modifiers or Tab; do not release another
+process's keys. A partially delivered pair must release its own Tab and preserve
+both the input failure and any cleanup failure.
+
+The editor's private window class must reserve `DLGWINDOWEXTRA` and use
+`DefDlgProcW` for unhandled messages. This provides the default dialog navigation
+used by its existing `IsDialogMessageW` loop. Keep the actual two fields, Save and
+Cancel order, the two-second focus deadline, and every Axe.Windows result.
+Cross-platform input-layout and failure-path checks do not prove native behavior;
+the complete Windows matrix must rerun before this correction is accepted.
+
+- [Private dialog class requirements](https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-defdlgprocw).
+- [Native input delivery and existing key state](https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-sendinput).

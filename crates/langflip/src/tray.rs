@@ -25,6 +25,8 @@ pub enum Action {
 }
 
 pub struct Tray {
+    #[cfg(all(windows, debug_assertions))]
+    fixture_menu: Menu,
     icon: TrayIcon,
     enabled: CheckMenuItem,
     autostart: CheckMenuItem,
@@ -123,6 +125,8 @@ impl Tray {
         let _ = menu.append(&open);
         let _ = menu.append(&PredefinedMenuItem::separator());
         let _ = menu.append(&quit);
+        #[cfg(all(windows, debug_assertions))]
+        let fixture_menu = menu.clone();
         let icon = TrayIconBuilder::new()
             .with_menu(Box::new(menu))
             // The left click pauses fixing, the double click switches the layout,
@@ -133,6 +137,8 @@ impl Tray {
             .build()
             .expect("the tray icon could not be created");
         Tray {
+            #[cfg(all(windows, debug_assertions))]
+            fixture_menu,
             icon,
             enabled: enabled_item,
             autostart: autostart_item,
@@ -144,6 +150,21 @@ impl Tray {
             quit,
             shown: Cell::new((enabled, None)),
             click: Cell::new(None),
+        }
+    }
+
+    /// Opens the production menu on its actual tray window, without hooks or settings.
+    #[cfg(all(windows, debug_assertions))]
+    pub(crate) unsafe fn accessibility_menu(&self, scene: &str) {
+        use tray_icon::menu::ContextMenu;
+        let hwnd = self.icon.window_handle() as isize;
+        let position = Some(tray_icon::menu::dpi::PhysicalPosition::new(100, 100).into());
+        unsafe {
+            match scene {
+                "words" => self.keep_words.show_context_menu_for_hwnd(hwnd, position),
+                "languages" => self.language.show_context_menu_for_hwnd(hwnd, position),
+                _ => self.fixture_menu.show_context_menu_for_hwnd(hwnd, position),
+            };
         }
     }
 

@@ -2,6 +2,7 @@
 rust = { version = "1.99", components = "rustfmt,clippy", targets = "aarch64-apple-darwin,x86_64-apple-darwin" }
 python = "3.13"
 uv = "0.13"
+dotnet = "10.0.100"
 shellcheck = "0.11.0"
 shfmt = "3.14.1"
 ruff = "0.17.3"
@@ -72,4 +73,15 @@ tools = { oxipng = "10.2.1" }
 run = [
   "powershell -NoProfile -ExecutionPolicy Bypass -File demo/capture.ps1",
   "oxipng -o 4 --strip safe docs/screenshots/*.png",
+]
+
+[tasks.native-accessibility]
+description = "Audit isolated Windows menus and dialogs through their actual native tree"
+env = { LANGFLIP_A11Y_EXE = "{{config_root}}/target/debug/langflip.exe", LANGFLIP_A11Y_OUTPUT = "{{config_root}}/native-artifacts" }
+run = [
+  "dotnet restore tests/coverage/CoverageProofs.csproj --locked-mode",
+  "dotnet run --project tests/coverage/CoverageProofs.csproj --no-restore",
+  "cargo build -p langflip --locked",
+  "dotnet restore tests/native/Langflip.Accessibility.csproj --locked-mode",
+  "dotnet test tests/native/Langflip.Accessibility.csproj --no-restore --logger trx --results-directory native-artifacts/results",
 ]

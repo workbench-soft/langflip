@@ -1,1 +1,5 @@
 /target
+/tests/**/bin
+/tests/**/obj
+/tests/**/TestResults
+/native-artifacts
