@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Current release checks** delayed callbacks cannot cancel a healthy retry or publish while current Checks are pending; release writes and publication recovery now have shell regression coverage.
+
 - Open structured Settings with labeled controls, retained drafts, explicit save/conflict recovery and an Advanced file option.
 - Pause visibly when settings are invalid or macOS keyboard access is missing; retry granted access without repeated prompts.
 

@@ -1,0 +1,50 @@
+name: Release gate checks
+
+on:
+  pull_request:
+    paths:
+      [
+        ".github/scripts/release-gate*",
+        ".github/scripts/release-queries.sh",
+        ".github/workflows/release-gate-checks.yml",
+        ".github/workflows/release.yml",
+      ]
+  push:
+    branches: [main]
+    paths:
+      [
+        ".github/scripts/release-gate*",
+        ".github/scripts/release-queries.sh",
+        ".github/workflows/release-gate-checks.yml",
+        ".github/workflows/release.yml",
+      ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-gate-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  regression:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      MISE_ENABLE_TOOLS: node,jq
+      MISE_AUTO_INSTALL: "false"
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          clean: false
+          persist-credentials: false
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
+        with:
+          install_args: node@24.22.2 jq@1.8.2
+          cache: false
+      - run: mise x node@24.22.2 jq@1.8.2 -- node --test .github/scripts/release-gate*.node.mjs

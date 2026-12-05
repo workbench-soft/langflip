@@ -9,8 +9,8 @@ Each push to `main` runs Checks and builds a release beside them. The release pu
 - **Runners** the repo is public, so its jobs run on GitHub runners at no cost and fork PRs stay off the PC. Checks and the build run on `windows-latest`, publish and cancel on `ubuntu-latest`.
 - **Checks** `.github/workflows/checks.yml` runs format, clippy, the tests and the macOS compile on pushes to `main` and on PRs. A push of Markdown or `docs/` only skips it.
 - **Release build** `.github/workflows/release.yml` starts on the same push and builds `Langflip-<version>-windows-x64.exe`. The build hands the exe and the tag to publish through the Actions cache. Its last step asks `release-gate.sh checks` for the Checks result once.
-- **Publish** runs right after the build when Checks already passed. Otherwise the end of Checks starts Release on `workflow_run`, and `release-gate.sh build` finds the finished build of the commit. One publish runs at a time.
-- **Cancel** a failed Checks run starts `release-gate.sh cancel`, which stops the unfinished build of the same commit.
+- **Publish** both a successful build and the end of Checks reach the publisher. It reads current Checks before selecting a completed build and again before each write. An early callback leaves immediately; the producer's own publisher handles the later build completion. One publish runs at a time.
+- **Cancel** a failed Checks callback starts `release-gate.sh cancel`, which reads current Checks before each unfinished Release run. A healthy retry keeps running.
 
 ## Limits
 
@@ -18,6 +18,15 @@ Each push to `main` runs Checks and builds a release beside them. The release pu
 - **Token** the publish needs the `RELEASES_TOKEN` secret.
 
 ## Changes
+
+## Update 2026-12-05: delayed callbacks respect current Checks
+
+- **Problem** a delayed failure callback could cancel a healthy retry, and an old success callback could publish after newer Checks became pending or failed. The publisher also waited up to two minutes for a producer that could still be queued.
+- **Controller** publication and cancellation use helpers from `github.workflow_sha`; source checkout, build cache and Checks queries remain bound to the original source SHA. Failed API output is discarded, successful Windows CRLF output is normalized, and exhausted requests remain failures.
+- **Recovery** a successful publisher that wrote nothing may be selected again after Checks pass. A cancelled publisher is eligible only on its first run attempt with explicit evidence that it never received a runner or executed a step. Failed builds and publishers that actually started remain blocked.
+- **Writes** every tag, release and retention mutation checks current Checks with the source repository token. A deferral before any write succeeds without publishing; a later deferral stays a failure so a partial publication is visible. Existing asset, tag and retention behavior stays in place.
+- **Duplicates** the existing source-tag completion check runs before cache retrieval, so an already completed release does not depend on a retained build cache. Missing completion evidence still requires the cached payload.
+- **Proof** `release-gate-checks.yml` runs actual shell and Git fixtures with Node 24.22.2 and jq 1.8.2 on trusted PRs and main. Existing full Checks still run independently.
 
 ## Update 2026-10-30: heavy builds on the heavy runners
 
