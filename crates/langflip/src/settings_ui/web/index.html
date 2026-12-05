@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Langflip settings</title>
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <main>
+      <h1 data-label="title">Langflip settings</h1>
+      <p data-label="intro">Choose where Langflip works. Changes apply after you save.</p>
+      <p id="status" role="status" aria-live="polite" tabindex="-1">Loading settings…</p>
+      <p id="error" role="alert" tabindex="-1" hidden></p>
+      <section id="permissions" aria-labelledby="permission-title" hidden>
+        <h2 id="permission-title" data-label="permissions">Allow keyboard access</h2>
+        <p data-label="permissionHelp">Allow Langflip in both macOS panels, then check again.</p>
+        <p id="permission-state" role="status"></p>
+        <button type="button" data-open="accessibility" data-label="accessibility">
+          Open Accessibility
+        </button>
+        <button type="button" data-open="monitoring" data-label="monitoring">
+          Open Input Monitoring
+        </button>
+        <button type="button" id="check" data-label="check">Check access again</button>
+      </section>
+      <form id="settings">
+        <fieldset id="fields" disabled>
+          <legend data-label="preferences">Preferences</legend>
+          <label class="check"
+            ><input id="enabled" type="checkbox" /><span data-label="enabled"
+              >Automatically fix keyboard layout</span
+            ></label
+          >
+          <label for="language" data-label="language">Language</label>
+          <select id="language"></select>
+          <label for="excluded_apps" data-label="apps">Apps to leave alone</label>
+          <p id="apps-help" data-label="appsHelp">
+            One app name per line, such as editor.exe on Windows or Terminal on macOS.
+          </p>
+          <textarea id="excluded_apps" rows="4" aria-describedby="apps-help"></textarea>
+          <label for="keep_words" data-label="keep">Words to keep as typed</label>
+          <p id="words-help" data-label="wordsHelp">One word per line. Empty lines are ignored.</p>
+          <textarea id="keep_words" rows="4" aria-describedby="words-help"></textarea>
+          <label for="fix_words" data-label="fix">Short words to correct</label>
+          <textarea id="fix_words" rows="4" aria-describedby="words-help"></textarea>
+          <button type="submit" id="save" data-label="save">Save changes</button>
+        </fieldset>
+      </form>
+      <div class="actions">
+        <button type="button" id="reload" data-label="reload">Reload settings</button>
+        <button type="button" data-open="advanced" data-label="advanced">
+          Advanced: edit settings file
+        </button>
+      </div>
+      <p data-label="privacy">Settings and word lists stay on this computer.</p>
+    </main>
+  </body>
+</html>

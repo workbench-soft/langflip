@@ -14,6 +14,7 @@ mod language;
 #[cfg(windows)]
 mod log;
 mod settings;
+mod settings_ui;
 #[cfg(windows)]
 mod show;
 #[cfg(windows)]
@@ -36,6 +37,9 @@ rust_i18n::i18n!("locales", fallback = "en");
 static MODEL: &[u8] = include_bytes!("../../../model/langflip.model");
 
 fn main() {
+    if settings_ui::preview_requested() {
+        return;
+    }
     #[cfg(windows)]
     log::log_crashes();
     let (settings, first_start) = settings::Settings::load_first();

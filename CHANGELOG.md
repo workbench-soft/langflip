@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Open structured Settings with labeled controls, retained drafts, explicit save/conflict recovery and an Advanced file option.
+- Pause visibly when settings are invalid or macOS keyboard access is missing; retry granted access without repeated prompts.
+
 - **Short words by frequency** a word under 4 letters changes on Space when the other layout gives a far more frequent word: `z` turns into «я», `yt` into «не», `пше` into `git`.
 - **Signs end a word** `?`, `!`, `/`, `-` and the other signs end a word as Space does, and come out in the new layout: `rfr&` turns into «как?».
 - **English with a full stop** `руддщю` typed in Russian turns into "hello.".
