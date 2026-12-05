@@ -29,13 +29,16 @@ internal static class NativeTree
                 Assert.AreEqual(fixture.Process.Id, current.ProcessId, "An audit escaped its owned process");
                 if (current.IsOffscreen) continue;
                 var role = current.ControlType;
-                if (role == ControlType.Button || role == ControlType.Edit || role == ControlType.MenuItem)
+                var textField = NativeFields.IsTextField(element);
+                if (role == ControlType.Button || textField || role == ControlType.MenuItem)
                 {
                     Assert.IsFalse(string.IsNullOrWhiteSpace(current.Name), $"Unnamed native {role.ProgrammaticName}");
                     Assert.IsFalse(current.BoundingRectangle.IsEmpty, "Empty native control bounds");
                     Assert.IsTrue(bounds.Contains(current.BoundingRectangle), "A native control is clipped by its window");
-                    if (current.IsKeyboardFocusable && role == ControlType.Edit)
+                    if (textField)
                     {
+                        NativeFields.RequireEditable(element);
+                        Assert.IsTrue(current.IsKeyboardFocusable, "An editable field must support keyboard focus");
                         element.SetFocus();
                         Assert.IsTrue(element.Current.HasKeyboardFocus, "An editable field cannot receive keyboard focus");
                     }

@@ -21,7 +21,7 @@ internal static class NativeKeyboard
         var controls = fixture.Windows().SelectMany(window => window.FindAll(TreeScope.Descendants,
             Automation.ControlViewCondition).Cast<AutomationElement>())
             .Where(element => element.Current.IsEnabled && element.Current.IsKeyboardFocusable &&
-                element.Current.ControlType is var role && (role == ControlType.Edit || role == ControlType.Button))
+                (NativeFields.IsTextField(element) || element.Current.ControlType == ControlType.Button))
             .Select(element => (Id: GetDlgCtrlID(element.Current.NativeWindowHandle), Element: element))
             .Where(control => order.Contains(control.Id)).ToDictionary(control => control.Id, control => control.Element);
         Assert.IsTrue(order.All(controls.ContainsKey), "The actual dialog must expose both fields and both actions");

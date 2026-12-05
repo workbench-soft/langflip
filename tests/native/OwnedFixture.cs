@@ -42,9 +42,10 @@ internal sealed class OwnedFixture : IAsyncDisposable
             var windows = Windows();
             var controls = windows.SelectMany(window => window.FindAll(TreeScope.Descendants,
                 Automation.ControlViewCondition).Cast<AutomationElement>()).ToArray();
-            var required = scene.StartsWith("exceptions-") ? ControlType.Edit :
-                new[] { "enabled", "paused", "words", "languages" }.Contains(scene) ? ControlType.MenuItem : ControlType.Button;
-            if (controls.Any(control => control.Current.ControlType == required)) return;
+            var ready = scene.StartsWith("exceptions-") ? controls.Count(NativeFields.IsTextField) == 2 :
+                controls.Any(control => control.Current.ControlType ==
+                    (new[] { "enabled", "paused", "words", "languages" }.Contains(scene) ? ControlType.MenuItem : ControlType.Button));
+            if (ready) return;
             await Task.Delay(25, timeout.Token);
         }
     }

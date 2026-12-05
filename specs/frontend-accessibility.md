@@ -63,3 +63,17 @@ directory for native reports. Use an explicit absolute owned output directory
 and capture raw UIA properties, supported patterns and screenshots on every
 failure before process teardown. This follow-up changes evidence collection;
 it does not reclassify engine results or retry a failed audit.
+
+## Retained Windows evidence
+
+The next exact head `53adb78e` retained 829 artifact entries, including complete
+engine reports, screenshots and raw native trees. The multiline Win32 Edit fields
+actually expose the Document role and Text pattern. Readiness and keyboard checks
+must recognize that native shape and still require both fields, resolved writable
+state, bounds, names and the same Tab order. The menu fixture now uses the actual
+tray icon's owned native window; its extra visible test window previously added a
+System menu item to the language inventory.
+
+The unchanged engine also reports menu/separator naming failures and unresolved
+TaskDialog control-type, pattern and system-menu findings. They remain failing;
+these fixture corrections neither exclude native nodes nor change any rule result.

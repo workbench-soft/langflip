@@ -153,10 +153,11 @@ impl Tray {
         }
     }
 
-    /// Opens the production menu on the owned debug fixture window, without hooks or settings.
+    /// Opens the production menu on its actual tray window, without hooks or settings.
     #[cfg(all(windows, debug_assertions))]
-    pub(crate) unsafe fn accessibility_menu(&self, hwnd: isize, scene: &str) {
+    pub(crate) unsafe fn accessibility_menu(&self, scene: &str) {
         use tray_icon::menu::ContextMenu;
+        let hwnd = self.icon.window_handle() as isize;
         let position = Some(tray_icon::menu::dpi::PhysicalPosition::new(100, 100).into());
         unsafe {
             match scene {
