@@ -15,6 +15,7 @@ use windows::Win32::UI::Accessibility::{
     TextPatternRangeEndpoint_Start, TextUnit_Character, UIA_TextPatternId,
 };
 use windows::Win32::UI::WindowsAndMessaging::PostThreadMessageW;
+use windows::core::BSTR;
 
 /// How many characters before the caret to read: enough for one word.
 const CHARS: i32 = 40;
@@ -82,6 +83,13 @@ unsafe fn text_before_caret(uia: &IUIAutomation) -> windows::core::Result<String
             TextPatternRangeEndpoint_Start,
         )?;
         range.MoveEndpointByUnit(TextPatternRangeEndpoint_Start, TextUnit_Character, -CHARS)?;
-        Ok(range.GetText(CHARS)?.to_string())
+        Ok(decode_text(&range.GetText(CHARS)?))
     }
 }
+
+fn decode_text(text: &BSTR) -> String {
+    String::from_utf16_lossy(text)
+}
+
+#[cfg(test)]
+mod tests;

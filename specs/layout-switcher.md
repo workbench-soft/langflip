@@ -63,6 +63,7 @@ A trailing key that is punctuation in one layout and a letter in the other (`hel
 - **Layout** `GetKeyboardLayout` of the focus window's thread reads it. `WM_INPUTLANGCHANGEREQUEST` to the focus window switches it.
 - **Skipped windows** password fields (`STATE_SYSTEM_PROTECTED` of the focused object), elevated windows when Langflip runs without admin rights, and apps in the exclusion list.
 - **MSAA ownership** each child and state VARIANT is cleared by its owner on every return path. The Windows 101 bindings do not release them on drop; use the native integer conversion and keep the same protected-state mask.
+- **Windows 101 compatibility** caret text uses the length-prefixed UTF-16 BSTR directly (including non-BMP characters), with replacement for malformed sequences. The task dialog callback accepts the native unsigned notification and retains the created-event-only behavior.
 - **Idle** the tray icon reads the layout every 250 ms for 2 s after a key, a click or a window change, then stops. A fix on its way keeps the reads going until it ends, and so does an admin window in front, whose keys the hooks don’t see.
 - **Start with Windows** the first start writes a value under `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`, and the tray toggles it.
 
