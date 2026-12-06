@@ -11,6 +11,7 @@
 - **Signs end a word** `?`, `!`, `/`, `-` and the other signs end a word as Space does, and come out in the new layout: `rfr&` turns into «как?».
 - **English with a full stop** `руддщю` typed in Russian turns into "hello.".
 - **Focus changes in Chromium apps** a word that such an app interrupts with a focus event still gets its fix.
+- **Windows focus events** keep protected-field detection and release the native state values with the updated Windows bindings.
 - **Exceptions window** Exceptions, then Edit the lists in the tray menu opens both lists on Windows. Paste many words at once or delete lines, then Save.
 - **Ctrl+Z after a fix** makes the word an exception even when a click or a focus event in the same window came first.
 - **Always fix** a word of any length in this list gets fixed at its end.
