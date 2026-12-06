@@ -3,8 +3,8 @@
 use windows::Win32::Foundation::{HWND, LPARAM, WPARAM};
 use windows::Win32::System::LibraryLoader::{GetProcAddress, LoadLibraryW};
 use windows::Win32::UI::Controls::{
-    TASKDIALOG_BUTTON, TASKDIALOG_NOTIFICATIONS, TASKDIALOGCONFIG, TASKDIALOGCONFIG_0,
-    TDF_ALLOW_DIALOG_CANCELLATION, TDN_CREATED,
+    TASKDIALOG_BUTTON, TASKDIALOGCONFIG, TASKDIALOGCONFIG_0, TDF_ALLOW_DIALOG_CANCELLATION,
+    TDN_CREATED,
 };
 use windows::Win32::UI::WindowsAndMessaging::{
     HWND_TOPMOST, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SetWindowPos,
@@ -20,12 +20,12 @@ type TaskDialogIndirect =
 /// Puts the dialog above the other windows without taking the keyboard, so a Space typed elsewhere can't press a button.
 unsafe extern "system" fn on_event(
     hwnd: HWND,
-    event: TASKDIALOG_NOTIFICATIONS,
+    event: u32,
     _: WPARAM,
     _: LPARAM,
     _: isize,
 ) -> HRESULT {
-    if event == TDN_CREATED {
+    if event == TDN_CREATED.0 as u32 {
         let flags = SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE;
         let _ = unsafe { SetWindowPos(hwnd, Some(HWND_TOPMOST), 0, 0, 0, 0, flags) };
     }
