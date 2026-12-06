@@ -1,5 +1,8 @@
 use super::*;
 
+mod variant;
+use variant::OwnedVariant;
+
 pub(super) unsafe extern "system" fn mouse_hook(
     code: i32,
     wparam: WPARAM,
@@ -56,18 +59,14 @@ pub(super) unsafe extern "system" fn win_event(
 /// The focused object reports itself as protected: a password field.
 pub(super) unsafe fn is_protected(hwnd: HWND, object: i32, child: i32) -> bool {
     let mut acc: Option<IAccessible> = None;
-    let mut var = VARIANT::default();
+    let mut var = OwnedVariant::default();
     unsafe {
-        if AccessibleObjectFromEvent(hwnd, object as u32, child as u32, &mut acc, &mut var).is_err()
+        if AccessibleObjectFromEvent(hwnd, object as u32, child as u32, &mut acc, var.raw_mut()).is_err()
         {
             return false;
         }
         let Some(acc) = acc else { return false };
-        match acc.get_accState(&var) {
-            Ok(state) => {
-                i32::try_from(&state).is_ok_and(|v| v as u32 & STATE_SYSTEM_PROTECTED != 0)
-            }
-            Err(_) => false,
-        }
+        acc.get_accState(var.raw())
+            .is_ok_and(|state| OwnedVariant::from(state).is_protected())
     }
 }
