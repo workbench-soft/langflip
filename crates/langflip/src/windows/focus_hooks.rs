@@ -61,7 +61,8 @@ pub(super) unsafe fn is_protected(hwnd: HWND, object: i32, child: i32) -> bool {
     let mut acc: Option<IAccessible> = None;
     let mut var = OwnedVariant::default();
     unsafe {
-        if AccessibleObjectFromEvent(hwnd, object as u32, child as u32, &mut acc, var.raw_mut()).is_err()
+        if AccessibleObjectFromEvent(hwnd, object as u32, child as u32, &mut acc, var.raw_mut())
+            .is_err()
         {
             return false;
         }
