@@ -15,4 +15,5 @@
 
 ## Setup
 
+- [ ] Install langflip-v2026.12.07.3 with Undo after Enter: accept the Update dialog, or run `mise run install` in the langflip checkout, since auto mode refuses to stop the running Langflip (denied) [layout-switcher]
 - [ ] Auto mode: after this PR merges, fetch latest main, switch to it and run `mise run install`; then verify the printed version, running process, Run key and Task Scheduler entry. Run `mise run smoke` on the Windows desktop with other keyboard switchers closed. This session does not control that desktop. [ux-audit]
