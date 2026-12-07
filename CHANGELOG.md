@@ -6,6 +6,7 @@
 
 - **Accessibility checks** Windows menus and dialogs now have isolated native-tree audits in every supported language and both system colour preferences.
 
+- **Undo after Enter or Tab** Undo and Convert after a word that Enter or Tab ended switch the layout back and type nothing. A chat no longer gets the word sent a second time, and a form keeps the text of the next field.
 - **Current release checks** delayed callbacks cannot cancel a healthy retry or publish while current Checks are pending; release writes and publication recovery now have shell regression coverage.
 
 - Open structured Settings with labeled controls, retained drafts, explicit save/conflict recovery and an Advanced file option.
@@ -19,6 +20,7 @@
 - **Windows compatibility** preserve caret text and task dialog callbacks with the new Windows bindings.
 - **Exceptions window** Exceptions, then Edit the lists in the tray menu opens both lists on Windows. Paste many words at once or delete lines, then Save.
 - **Ctrl+Z after a fix** makes the word an exception even when a click or a focus event in the same window came first.
+- **Undo while typing** Pause restores an automatically switched word without sending Space; a second Undo of the same completed word makes it an exception.
 - **Always fix** a word of any length in this list gets fixed at its end.
 
 - **Short words** words of 1 or 2 keys stay as typed. Shift+Pause on such a word converts it and makes Langflip fix it from then on.

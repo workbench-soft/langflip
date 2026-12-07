@@ -32,7 +32,8 @@ Spec: [layout-switcher](../specs/layout-switcher.md).
 
 Pause on Windows, Ctrl+F12 on macOS, right after a fix. The word comes back as typed and the layout switches back. The second Undo of the same word puts it into `keep_words`, and Langflip leaves it as typed from then on. On a Mac keyboard F12 takes fn as well, unless the top row is set to standard function keys.
 
-- **Limits** works only before the next key press, click or window switch.
+- **Limits** a word still being typed can be restored while its visible text is known. No delimiter is sent, and the exception count is updated when the restored word ends. After a finished word, Undo works only before the next key press, click or window switch.
+- **After Enter or Tab** Enter may have sent a chat message and Tab moved the focus to the next field. So Undo and Convert after them type nothing: the layout switches back and the Undo still counts toward an exception.
 - **Count** Langflip counts the first Undo in memory only. A restart sets it back to 0.
 
 Spec: [layout-switcher](../specs/layout-switcher.md).

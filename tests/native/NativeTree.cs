@@ -9,7 +9,7 @@ namespace Langflip.Accessibility;
 
 internal static class NativeTree
 {
-    internal static void Inspect(OwnedFixture fixture, string scene, string folder)
+    internal static void Inspect(OwnedFixture fixture, string scene, string folder, IReadOnlySet<int> keyboardFocus)
     {
         var windows = fixture.Windows();
         Assert.IsNotEmpty(windows, "No visible owned window");
@@ -39,8 +39,8 @@ internal static class NativeTree
                     {
                         NativeFields.RequireEditable(element);
                         Assert.IsTrue(current.IsKeyboardFocusable, "An editable field must support keyboard focus");
-                        element.SetFocus();
-                        Assert.IsTrue(element.Current.HasKeyboardFocus, "An editable field cannot receive keyboard focus");
+                        Assert.IsTrue(keyboardFocus.Contains(current.NativeWindowHandle),
+                            "The actual keyboard traversal must reach this editable field");
                     }
                 }
                 records.Add(new { current.Name, Role = role.ProgrammaticName, current.IsEnabled,

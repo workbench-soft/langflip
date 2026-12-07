@@ -5,6 +5,7 @@
 pub mod decide;
 pub mod layout;
 pub mod model;
+mod undo;
 
 use std::collections::{HashMap, HashSet};
 
@@ -52,6 +53,8 @@ pub struct Engine {
     word_lang: Option<Lang>,
     /// Some once Langflip switched the word being typed: the layout it was typed in before.
     switched_from: Option<Lang>,
+    /// An in-progress Undo is counted only when the restored word ends.
+    pending_undo: Option<Lang>,
     /// The person took back the switch of the word being typed: it joins `keep_words` at its end.
     rejected: bool,
     /// The last key was a fix: a Backspace or Ctrl+Z now takes it back.
@@ -83,6 +86,7 @@ impl Engine {
             kept: 0,
             word_lang: None,
             switched_from: None,
+            pending_undo: None,
             rejected: false,
             after_fix: false,
             fix_word: None,
@@ -149,6 +153,7 @@ impl Engine {
         }
         if self.buffer.is_empty() {
             self.word_lang = None;
+            self.pending_undo = None;
         }
     }
 
@@ -262,6 +267,7 @@ impl Engine {
 
     /// The caret moved, the window changed or a shortcut ran: the word is gone.
     pub fn reset(&mut self) {
+        self.pending_undo = None;
         let strokes = std::mem::take(&mut self.buffer);
         self.keep_rejected(&strokes, self.kept, self.switched_from);
         let shown = self.shown.replace(String::new());
@@ -301,6 +307,7 @@ impl Engine {
         let word_lang = self.word_lang.take();
         let switched_from = self.switched_from.take();
         self.keep_rejected(&strokes, kept, switched_from);
+        self.finish_pending_undo(&strokes, current);
         self.last = None;
         self.lost = None;
         self.shown = Some(String::new());
@@ -361,34 +368,6 @@ impl Engine {
             sign: None,
         });
         fix
-    }
-
-    /// Puts back the word Langflip just fixed. The second Undo of a word keeps it as typed from now on.
-    pub fn undo(&mut self) -> Option<Fix> {
-        self.forget_fix();
-        let last = self.last.take()?;
-        let fixed = last.fixed?;
-        let typed = layout::text_for(&last.strokes[last.kept..], last.typed_in);
-        let word = typed.to_lowercase();
-        let count = self.undone.entry(word.clone()).or_default();
-        *count += 1;
-        if *count >= UNDOS_TO_KEEP {
-            self.keep(word);
-        }
-        // A sign went in place of the end key: it goes back as the person typed it.
-        let (text, retype_end) = match last.sign {
-            Some((sign, shift)) => (
-                typed + &sign.char_for(shift, last.typed_in).to_string(),
-                false,
-            ),
-            None => (typed, true),
-        };
-        Some(Fix {
-            erase: fixed.chars().count() + 1,
-            text,
-            switch_to: last.typed_in,
-            retype_end,
-        })
     }
 
     /// A word of 1 or 2 keys the person converts by hand: Langflip fixes it from now on.

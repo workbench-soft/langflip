@@ -18,7 +18,7 @@ Langflip fixes a word typed in the wrong keyboard layout. Type `ghbd` with the E
 ## Use it
 
 - **Fix** happens while the word is typed, from the 4th letter, as soon as Langflip is sure. Otherwise on Space, Enter or Tab.
-- **Undo** Pause on Windows, Ctrl+F12 on macOS. The word comes back as typed. After the second Undo of the same word it becomes an exception and stays as typed from then on.
+- **Undo** Pause on Windows, Ctrl+F12 on macOS. The word comes back as typed, even before Space. After Enter or Tab, Undo and Convert only switch the layout back and type nothing, so a chat doesn't send the word again. After the second Undo of the same word it becomes an exception and stays as typed from then on.
 - **Backspace or Ctrl+Z** pressed right after a fix make the word an exception at once, also after a click in the same window. Cmd+Z on macOS.
 - **Exceptions window** Exceptions, then Edit the lists in the tray menu opens two lists: words to leave as typed and words to always fix. A word per line. A pasted list adds many words at once, and deleted lines go from the list. On macOS the item opens the structured Settings page.
 - **Convert by hand** Shift+Pause on Windows, Ctrl+Shift+F12 on macOS. A word of 1 or 2 keys converted this way gets fixed on Space from then on: `c` turns into «с».

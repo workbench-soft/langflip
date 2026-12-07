@@ -18,7 +18,7 @@ internal static class NativeStates
         return false;
     }
 
-    internal static void Check(OwnedFixture fixture, string scene)
+    internal static void Check(OwnedFixture fixture, string scene, string locale)
     {
         if (!new[] { "enabled", "paused", "languages" }.Contains(scene)) return;
         var items = fixture.Windows().SelectMany(window => window.FindAll(TreeScope.Descendants,
@@ -29,8 +29,10 @@ internal static class NativeStates
             Assert.AreEqual(1, items.Count(Checked), "Exactly one native language choice must be checked");
         else
         {
-            Assert.AreEqual(scene == "enabled", Checked(items[0]), "The native check must match the fixing state");
-            Assert.IsFalse(Checked(items[1]), "The isolated fixture does not enable autostart");
+            var fixing = NativeMenuLabels.Require(items, locale, "menu.fix");
+            var autostart = NativeMenuLabels.Require(items, locale, "menu.autostart");
+            Assert.AreEqual(scene == "enabled", Checked(fixing), "The native check must match the fixing state");
+            Assert.IsFalse(Checked(autostart), "The isolated fixture does not enable autostart");
         }
     }
 }

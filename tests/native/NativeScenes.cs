@@ -41,9 +41,9 @@ public sealed class NativeScenes
             try
             {
                 await fixture.Ready(scene);
-                await NativeKeyboard.Check(fixture, scene);
-                NativeStates.Check(fixture, scene);
-                NativeTree.Inspect(fixture, scene, folder);
+                var keyboardFocus = await NativeKeyboard.Check(fixture, scene);
+                NativeStates.Check(fixture, scene, locale);
+                NativeTree.Inspect(fixture, scene, folder, keyboardFocus);
                 var config = Config.Builder.ForProcessId(fixture.Process.Id).WithOutputDirectory(folder)
                     .WithOutputFileFormat(OutputFileFormat.A11yTest).WithAlwaysSaveTestFile()
                     .WithTestAllChromiumContent().Build();
