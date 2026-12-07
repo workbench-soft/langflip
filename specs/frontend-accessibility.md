@@ -97,3 +97,24 @@ the complete Windows matrix must rerun before this correction is accepted.
 
 - [Private dialog class requirements](https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-defdlgprocw).
 - [Native input delivery and existing key state](https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-sendinput).
+
+## Full native matrix evidence at 2c236939
+
+Run [47923969804](https://github.com/workbench-soft/langflip/actions/runs/47923969804)
+retained all 180 Axe.Windows 2.4.2 reports, including the 36 exception-editor
+scenes that previously timed out. The independent UIA and Tab checks reached
+scanning in every case. No scene passed the full acceptance gate.
+
+The four menu scenes report 18 instances of each of the menu structure,
+menu keyboard-focusability, menu name/control-type duplication and separator
+name/control-type duplication findings across the matrix. The two exception
+scenes report localized window control type and system-menu focusability
+findings plus scrollbar-name duplication. The welcome and update dialogs
+report localized window control type, text Value pattern and system-menu
+focusability findings. The failed-update and restart-notice scenes additionally
+contain an empty offscreen Text node without a valid rectangle in all 36
+reports for those two scenes. Pass a null optional content pointer rather than
+an empty string pointer to TaskDialogIndirect when there is no detail text.
+Keep the nonempty text and all scanner rules unchanged. A pointer regression
+checks both cases; fresh Windows evidence must establish the actual UIA result.
+No remaining platform-control findings are classified away or treated as passes.

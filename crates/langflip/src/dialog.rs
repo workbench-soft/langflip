@@ -54,7 +54,7 @@ pub fn show(main: &str, content: &str, buttons: &[(i32, String)], icon: PCWSTR) 
         pszWindowTitle: w!("Langflip"),
         Anonymous1: TASKDIALOGCONFIG_0 { pszMainIcon: icon },
         pszMainInstruction: PCWSTR(main.as_ptr()),
-        pszContent: PCWSTR(content.as_ptr()),
+        pszContent: content_pointer(&content),
         cButtons: rows.len() as u32,
         pButtons: rows.as_ptr(),
         nDefaultButton: buttons.last().map_or(0, |(id, _)| *id),
@@ -80,4 +80,17 @@ pub fn show(main: &str, content: &str, buttons: &[(i32, String)], icon: PCWSTR) 
         );
         pressed
     }
+}
+
+fn content_pointer(content: &HSTRING) -> PCWSTR {
+    if content.is_empty() { PCWSTR(std::ptr::null()) } else { PCWSTR(content.as_ptr()) }
+}
+
+#[cfg(test)]
+#[test]
+fn optional_content_does_not_create_an_empty_native_text_control() {
+    let empty = HSTRING::from("");
+    let details = HSTRING::from("Details");
+    assert!(content_pointer(&empty).0.is_null());
+    assert_eq!(content_pointer(&details).0, details.as_ptr());
 }
