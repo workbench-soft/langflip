@@ -12,7 +12,7 @@ Langflip fixes a word typed in the wrong keyboard layout. A person types `ghbdtn
 ## User flows
 
 1. **Auto fix** the person types a word in the wrong layout and presses Space, Enter or Tab. Langflip erases the word, types it in the right layout, switches the layout and types the key the person pressed.
-2. **Undo** right after a fix the person presses Pause (Ctrl+F12 on macOS). Langflip puts the word back as typed and stops fixing that word.
+2. **Undo** right after a fix the person presses Pause (Ctrl+F12 on macOS). Langflip puts the word back as typed, including before the word ends. The second Undo of the same complete word makes it an exception.
 3. **Manual fix** the person presses Shift+Pause (Ctrl+Shift+F12 on macOS). Langflip converts the last word to the other layout, whatever the model says.
 4. **Pause it** a left click on the tray icon turns fixing off and on, and the icon turns grey while off. The right click opens the menu: fixing on and off, start at login, Settings, quit.
 5. **Autostart** the first start turns on start at login, with no question. The menu turns it off.
@@ -425,3 +425,10 @@ keyboard focus, light/dark phone/desktop layouts and WCAG 2.2 AA rules.
 The complete `mise run check` remains the merge gate. The native Windows keyboard
 smoke and macOS permission prompts/tap recovery need their supported desktop
 platforms; compilation or a browser test does not establish those native states.
+
+## 2026-12-07: Undo during typing
+
+- Pause (Ctrl+F12 on macOS) restores a known automatically switched word before Space, without erasing or sending a delimiter.
+- Further letters remain as typed until the word ends. Count the Undo against the complete restored word at that boundary; the existing second-Undo exception rule applies.
+- If the visible word is no longer known to match the switched text, do not rewrite it. A reset or deletion of the entire word abandons the pending Undo count.
+- Acceptance: immediate restore, continued typing, second complete-word exception, mixed or unknown layout rejection, reset and deletion, and unchanged finished-word Undo.
