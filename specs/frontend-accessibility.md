@@ -27,8 +27,8 @@ it must not replace visible controls. Its parent owns and closes only that proce
 Unexpected arguments, absent windows and unfinished startup fail the test.
 
 Exercise empty and populated exceptions, enabled and paused tray menus, the words
-and language submenus, welcome, update available and update failure. Both actual
-Windows colour preferences remain required. Use a disposable GitHub-hosted runner
+and language submenus, welcome, update available, update failure and the restart
+notice after a successful swap. Both Windows colour preferences remain required. Use a disposable GitHub-hosted runner
 for theme changes, restore its original values in cleanup, and never change the
 person's desktop theme. Preserve existing Rust tests and macOS compilation.
 

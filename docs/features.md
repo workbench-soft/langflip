@@ -5,6 +5,7 @@
 Langflip types a word again in the right layout while the person types it, and switches the layout for the rest of the word. When the first letters leave doubt, it waits for Space, Enter or Tab.
 
 - **Where** in any app, from the moment Langflip runs.
+- **After a busy moment** Windows drops the keyboard hook of an app that answers too slowly, and says nothing. Langflip sees input that missed its hooks and sets them again at the next focus or window change, or within 2 s while the person types.
 - **Which words** any length, digits included, Russian ЙЦУКЕН or English US QWERTY.
 - **While typed** from the 4th letter, once the typed letters start no dictionary word of their layout and the same keys in the other layout start one there and score higher.
 - **Words under 4 letters** change on Space, Enter, Tab or a sign, when the other layout gives a word at least 100 times as frequent: `z` turns into «я», `yt` into «не», `пше` into `git`. A dictionary word of 3 letters still wins over a typed string that is no word: `ytn` turns into «нет».
@@ -112,7 +113,7 @@ Spec: [layout-switcher](../specs/layout-switcher.md).
 
 On Windows Langflip asks GitHub for a newer release a minute after it starts, then about once a day. A newer one brings a dialog with its version and size, and the buttons Update and Later.
 
-- **Update** downloads the new exe, checks its size and the SHA-256 GitHub lists for it, swaps for the running one and restarts Langflip. The settings stay.
+- **Update** downloads the new exe, checks its size and the SHA-256 GitHub lists for it, swaps for the running one and restarts Langflip. The settings stay. When the swap worked and only the restart failed, a note says the new version starts at the next sign-in, and the old copy keeps running until then.
 - **Later** stays quiet about that version until the next start.
 - **Offline** a missing connection or a GitHub error shows no sign. Langflip asks again an hour later.
 - **Limits** a build from source with the Cargo version, such as `cargo run`, skips the check. macOS has no release, so it has no check.

@@ -43,6 +43,8 @@ mod focus_hooks;
 use focus_hooks::*;
 mod foreground;
 use foreground::*;
+mod watchdog;
+use watchdog::*;
 mod process;
 use process::*;
 mod layouts;

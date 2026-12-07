@@ -24,6 +24,7 @@ pub(crate) fn run() -> bool {
             crate::update::prompt("2099.12.31.1", 5_903_360);
         }
         "update-failed" => crate::update::failed(),
+        "update-restart" => crate::update::restart_notice("2099.12.31.1"),
         "enabled" | "paused" | "words" | "languages" => menu(scene, locale),
         _ => panic!("unknown accessibility fixture scene"),
     }

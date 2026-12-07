@@ -438,6 +438,17 @@ platforms; compilation or a browser test does not establish those native states.
 - **Why** Undo or Convert after Enter erased the word plus the Enter and typed both again. In a chat Enter had already sent the message, so the retyped word and Enter sent a second message. After Tab the focus sat in the next field, so the Backspaces erased text there.
 - **Rule** after a word that Enter or Tab ended, Undo and Convert switch the layout and learn as before, and type nothing. The second Undo still makes the word an exception, and Convert of a short word still adds it to `fix_words`. After Space and after a sign they work as before.
 - **Changes**
-  - `langflip-core/src/undo.rs`: `Fix::layout_only` keeps only the layout switch.
-  - `langflip/src/windows/manual.rs`, `langflip/src/macos/keyboard.rs`: a fix that would retype Enter or Tab goes out as `layout_only`.
+  - `langflip-core/src/undo.rs`: `Fix::for_end_key` keeps only the layout switch when the end key was not Space.
+  - `langflip/src/windows/manual.rs`, `langflip/src/macos/keyboard.rs`: each fix of Undo and Convert goes through `for_end_key`.
 - **Docs** README, `docs/features.md`, `docs/user-flows.md`, CHANGELOG, TODO.md.
+
+### 2026-12-07 Langflip sets its hooks again after Windows drops them
+
+- **Why** Windows removes a low-level hook whose call runs past `LowLevelHooksTimeout`, often while the PC is busy, and tells no one. Langflip then stopped fixing words until a restart, with no sign.
+- **Rule** each call of the keyboard or mouse hook marks the time. On a focus or window change and on each layout read, Langflip compares that mark with the last input time Windows reports (`GetLastInputInfo`). Input more than 1 s newer than the last hook call means the hooks are gone, so Langflip removes both and sets them again. An admin window in front skips the check, since its keys pass the hooks unseen.
+- **Changes**
+  - `langflip/src/windows/watchdog.rs`: the hook handles, the time mark, `set_hooks` and `check_hooks`, and a test of the time rule with a wrapping clock.
+  - `langflip/src/windows/startup.rs`: sets the hooks through `set_hooks`.
+  - `langflip/src/windows/hooks.rs`, `focus_hooks.rs`, `polling.rs`: mark each hook call and run the check.
+- **Limits** a lost hook comes back at the next focus change: a click into another field or a switch to another window. Keys typed before that get no fix. The decision log notes each reset.
+- **Docs** `docs/features.md`, `docs/architecture.md`, CHANGELOG, TODO.md.

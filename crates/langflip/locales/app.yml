@@ -169,6 +169,16 @@ update.failed:
   ja: Langflip を更新できませんでした。明日もう一度試します。
   ko: Langflip을 업데이트하지 못했어요. 내일 다시 시도해요.
   nb: Langflip kunne ikke oppdatere seg. Det prøver igjen i morgen.
+update.restart:
+  en: Langflip updated to %{version}. The new version starts at your next sign-in.
+  ru: Langflip обновлён до %{version}. Новая версия запустится при следующем входе в систему.
+  de: Langflip ist auf %{version} aktualisiert. Die neue Version startet bei der nächsten Anmeldung.
+  fr: Langflip est passé à la version %{version}. Elle démarrera à votre prochaine connexion.
+  es: Langflip se actualizó a %{version}. La nueva versión se abrirá la próxima vez que inicies sesión.
+  zh: Langflip 已更新到 %{version}。新版本会在下次登录时启动。
+  ja: Langflip を %{version} に更新しました。新しいバージョンは次のサインイン時に起動します。
+  ko: Langflip을 %{version}(으)로 업데이트했어요. 새 버전은 다음에 로그인할 때 시작돼요.
+  nb: Langflip er oppdatert til %{version}. Den nye versjonen starter neste gang du logger på.
 welcome.title:
   en: Langflip is on
   ru: Langflip включён

@@ -16,7 +16,7 @@ public sealed class NativeScenes
         var production = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "supported-locales.rs"));
         var locales = NativeLocales.Read(catalog, production);
         string[] scenes = ["exceptions-empty", "exceptions-populated", "welcome", "update", "update-failed",
-            "enabled", "paused", "words", "languages"];
+            "update-restart", "enabled", "paused", "words", "languages"];
         foreach (var locale in locales)
             foreach (var light in new[] { true, false })
                 foreach (var scene in scenes) yield return [scene, locale, light];

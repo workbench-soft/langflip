@@ -10,6 +10,7 @@ pub(super) fn wake_poll() {
 
 pub(super) fn poll_tick() {
     release_stuck_fix();
+    check_hooks();
     with_state(reload_settings);
     // Until the switch lands, the window still reports the old layout.
     if with_state(|s| s.switch.is_none()) == Some(true) {
