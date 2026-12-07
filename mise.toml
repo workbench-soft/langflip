@@ -1,4 +1,6 @@
 [tools]
+node = "24"
+pnpm = "11.22.0"
 rust = { version = "1.99", components = "rustfmt,clippy", targets = "aarch64-apple-darwin,x86_64-apple-darwin" }
 python = "3.13"
 uv = "0.13"
@@ -16,6 +18,7 @@ description = "Rebuild model/langflip.model and model/testset.tsv from wordfreq"
 run = "uv run --no-project --with wordfreq==3.1.1 python scripts/build_model.py"
 
 [tasks.lint]
+depends = ["settings-install"]
 description = "Lint and format check the Rust, the Python, the scripts and the docs"
 run = [
   "markdownlint-cli2",
@@ -24,10 +27,11 @@ run = [
   "cargo shear",
   "ruff check",
   "ruff format --check",
-  "shellcheck .github/scripts/next-version.sh .github/scripts/release-gate.sh .github/scripts/release-notes.sh .githooks/pre-push",
+  "shellcheck .github/scripts/next-version.sh .github/scripts/release-gate.sh .github/scripts/release-queries.sh .github/scripts/release-gate-gh.sh .github/scripts/release-notes.sh .githooks/pre-push",
   "shfmt -i 2 -ci -d .github/scripts .githooks",
   "oxfmt --check",
   "actionlint",
+  "pnpm typecheck",
 ]
 
 [tasks.format]
@@ -41,6 +45,7 @@ run = [
   "cargo test --workspace",
   # clippy in place of cargo check, so a warning in the macOS code fails as it does on Windows.
   "cargo clippy -p langflip --all-targets --target aarch64-apple-darwin -- -D warnings",
+  "mise run settings-browser",
 ]
 
 [tasks.tray-icons]
@@ -74,6 +79,15 @@ run = [
   "powershell -NoProfile -ExecutionPolicy Bypass -File demo/capture.ps1",
   "oxipng -o 4 --strip safe docs/screenshots/*.png",
 ]
+
+[tasks.settings-install]
+description = "Install the locked settings-page verification tools"
+run = "pnpm install --frozen-lockfile"
+
+[tasks.settings-browser]
+description = "Exercise the real local settings server with disposable files, without keyboard hooks"
+depends = ["settings-install"]
+run = ["cargo build -p langflip", "pnpm exec playwright install chromium", "pnpm test:settings"]
 
 [tasks.native-accessibility]
 description = "Audit isolated Windows menus and dialogs through their actual native tree"

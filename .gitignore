@@ -1,4 +1,6 @@
 /target
+/node_modules
+output/settings-browser/
 /tests/**/bin
 /tests/**/obj
 /tests/**/TestResults

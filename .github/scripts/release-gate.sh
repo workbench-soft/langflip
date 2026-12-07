@@ -1,81 +1,88 @@
 #!/bin/sh
-# Ties Release to the Checks run of the same commit, so no job waits on a runner for the other.
-#   release-gate.sh checks    outputs checks=success, failure, pending or none, once
-#   release-gate.sh build     on workflow_run of Checks: outputs run=<id> when the build of the commit
-#                             finished and nothing in its own run publishes it
-#   release-gate.sh cancel    cancels the unfinished Release runs of the commit
-# Needs GH_TOKEN, SHA, CHECKS_WORKFLOW (checks.yml) and RELEASE_WORKFLOW (release.yml).
-# Git Bash on the runner has no jq, so each query goes through gh --jq.
+# Gate release writes and cancellation on current Checks for the source commit.
 set -eu
-repo=$GITHUB_REPOSITORY
-# A TLS timeout or a 5xx from GitHub failed a whole release, so each call gets 4 tries, 10 s, 20 s, 40 s apart.
-api() {
-  wait=10
-  for try in 1 2 3 4; do
-    gh api "$@" && return 0
-    [ "$try" = 4 ] && return 1
-    echo "GitHub API call failed, try $((try + 1)) of 4 in ${wait}s." >&2
-    sleep "$wait"
-    wait=$((wait * 2))
-  done
-}
-# The runs of SHA on main from a push or a run by hand, newest first, then a jq filter over them.
-runs() { # workflow filter
-  api "repos/$repo/actions/workflows/$1/runs?head_sha=$SHA&branch=main&per_page=20" \
-    --jq "[.workflow_runs[] | select(.event == \"push\" or .event == \"workflow_dispatch\")] | sort_by(-.id) | $2"
-}
-job() { # run name: status/conclusion of the job with that name, or of its first matrix leg
-  api "repos/$repo/actions/runs/$1/jobs" \
-    --jq "[.jobs[] | select(.name == \"$2\" or (.name | startswith(\"$2 (\")))][0] | .status + \"/\" + (.conclusion // \"-\")"
+gate_dir=$(dirname "$0")
+# shellcheck source-path=SCRIPTDIR
+# shellcheck source=release-queries.sh
+. "$gate_dir/release-queries.sh"
+
+select_build() {
+  current=$(current_checks)
+  if [ "$current" != success ]; then
+    echo "Current Checks of $SHA are $current; publication defers."
+    return
+  fi
+  run=$(find_build)
+  [ -n "$run" ] || return 0
+  publish=$(job "$run" publish)
+  case $publish in
+    # A completed publisher may have deferred while Checks were pending.
+    completed/skipped | completed/success) ;;
+    completed/cancelled)
+      unstarted=$(unstarted_publisher "$run")
+      if [ "$unstarted" != true ]; then
+        echo "Run $run has no proven unstarted publisher; publication stays blocked."
+        return
+      fi
+      ;;
+    *)
+      echo "Run $run has no recoverable publication deferral ($publish)."
+      return
+      ;;
+  esac
+  current=$(current_checks)
+  if [ "$current" = success ]; then
+    echo "run=$run" >>"$GITHUB_OUTPUT"
+  else
+    echo "Current Checks of $SHA are now $current; publication stays blocked."
+  fi
 }
 
 case $1 in
   checks)
-    result=$(runs "$CHECKS_WORKFLOW" '.[0] | if . == null then "none" elif .status != "completed" then "pending" else .conclusion end')
+    result=$(current_checks)
     echo "Checks of $SHA: $result"
-    # A run by hand on a commit whose push Checks skipped, such as a docs change. Checks the job's token starts
-    # fire no workflow_run, so a person's token starts them, as the Release button of the local-ci page does.
-    [ "$result" != none ] || echo "No Checks run for $SHA. Start Checks on main with your own token, and their end publishes this build."
+    [ "$result" != none ] || echo "No Checks run for $SHA. Start Checks on main with your own token."
     echo "checks=$result" >>"$GITHUB_OUTPUT"
     ;;
-  build)
-    run=$(runs "$RELEASE_WORKFLOW" '.[0].id // empty')
-    if [ -z "$run" ]; then
-      echo "No Release run built $SHA, so there is nothing to publish."
-      exit 0
+  ready)
+    current=$(current_checks)
+    if [ "$current" != success ]; then
+      echo "::notice::Current Checks of $SHA are $current; release writes defer."
+      exit 3
     fi
-    # The build looks up Checks in its last step. A build in that step finishes within seconds.
-    for _ in 1 2 3 4 5 6 7 8 9 10 11 12; do
-      build=$(job "$run" build)
-      case $build in completed/*) break ;; esac
-      sleep 10
-    done
-    case $build in
-      completed/success) ;;
-      completed/*)
-        echo "The build of $SHA ended $build, so there is nothing to publish."
-        exit 0
-        ;;
-      *)
-        echo "The build of $SHA still runs. It sees the Checks result at its end and publishes then."
-        exit 0
-        ;;
-    esac
-    publish=$(job "$run" publish)
-    if [ "$publish" != completed/skipped ]; then
-      echo "Run $run publishes $SHA itself ($publish)."
-      exit 0
+    ;;
+  build) select_build ;;
+  publish)
+    if [ "$GITHUB_EVENT_NAME" = workflow_run ]; then
+      select_build
+    else
+      current=$(current_checks)
+      if [ "$current" = success ]; then
+        echo "run=$GITHUB_RUN_ID" >>"$GITHUB_OUTPUT"
+      else
+        echo "Current Checks of $SHA are $current; this publisher defers."
+      fi
     fi
-    echo "run=$run" >>"$GITHUB_OUTPUT"
     ;;
   cancel)
-    for run in $(runs "$RELEASE_WORKFLOW" '.[] | select(.status != "completed") | .id'); do
+    targets=$(runs "$RELEASE_WORKFLOW" '.[] | select(.status != "completed") | .id')
+    for run in $targets; do
+      # A delayed failure callback must respect a newer Checks attempt.
+      current=$(current_checks)
+      case $current in
+        failure | timed_out) ;;
+        *)
+          echo "Checks of $SHA are $current; Release run $run keeps running."
+          continue
+          ;;
+      esac
       echo "Checks of $SHA failed, so Release run $run stops."
       gh run cancel "$run" --repo "$repo" || true
     done
     ;;
   *)
-    echo "usage: release-gate.sh checks|build|cancel" >&2
+    echo "usage: release-gate.sh checks|ready|build|publish|cancel" >&2
     exit 2
     ;;
 esac

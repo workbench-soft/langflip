@@ -6,10 +6,17 @@
 
 - **Accessibility checks** Windows menus and dialogs now have isolated native-tree audits in every supported language and both system colour preferences.
 
+- **Current release checks** delayed callbacks cannot cancel a healthy retry or publish while current Checks are pending; release writes and publication recovery now have shell regression coverage.
+
+- Open structured Settings with labeled controls, retained drafts, explicit save/conflict recovery and an Advanced file option.
+- Pause visibly when settings are invalid or macOS keyboard access is missing; retry granted access without repeated prompts.
+
 - **Short words by frequency** a word under 4 letters changes on Space when the other layout gives a far more frequent word: `z` turns into «я», `yt` into «не», `пше` into `git`.
 - **Signs end a word** `?`, `!`, `/`, `-` and the other signs end a word as Space does, and come out in the new layout: `rfr&` turns into «как?».
 - **English with a full stop** `руддщю` typed in Russian turns into "hello.".
 - **Focus changes in Chromium apps** a word that such an app interrupts with a focus event still gets its fix.
+- **Windows focus events** keep protected-field detection and release the native state values with the updated Windows bindings.
+- **Windows compatibility** preserve caret text and task dialog callbacks with the new Windows bindings.
 - **Exceptions window** Exceptions, then Edit the lists in the tray menu opens both lists on Windows. Paste many words at once or delete lines, then Save.
 - **Ctrl+Z after a fix** makes the word an exception even when a click or a focus event in the same window came first.
 - **Always fix** a word of any length in this list gets fixed at its end.

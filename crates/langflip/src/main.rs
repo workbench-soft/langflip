@@ -16,6 +16,7 @@ mod language;
 #[cfg(windows)]
 mod log;
 mod settings;
+mod settings_ui;
 #[cfg(windows)]
 mod show;
 #[cfg(windows)]
@@ -40,6 +41,9 @@ static MODEL: &[u8] = include_bytes!("../../../model/langflip.model");
 fn main() {
     #[cfg(all(windows, debug_assertions))]
     if accessibility_fixture::run() {
+        return;
+    }
+    if settings_ui::preview_requested() {
         return;
     }
     #[cfg(windows)]

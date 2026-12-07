@@ -26,6 +26,7 @@ permissions:
   contents: read
 
 env:
+  CONTROLLER_SHA: ${{ github.workflow_sha }}
   GH_TOKEN: ${{ github.token }}
   SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
   CHECKS_WORKFLOW: checks.yml
@@ -85,7 +86,7 @@ jobs:
           # Keeps the token out of .git/config, where a build script could read it.
           persist-credentials: false
 
-      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
+      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
         with:
           # A restored cache left oxfmt without its tinypool dependency.
           cache: false
@@ -120,7 +121,7 @@ jobs:
           key: release-${{ github.run_id }}
           path: ${{ env.RELEASE_FILES }}
           enableCrossOsArchive: true
-      # The last step, so a Checks run that ends after it starts publish through workflow_run.
+      # The output marks a built payload; the publisher reads Checks again before any write.
       - name: Look up Checks of this commit once
         id: checks
         run: sh .github/scripts/release-gate.sh checks
@@ -128,10 +129,10 @@ jobs:
       checks: ${{ steps.checks.outputs.checks }}
 
   publish:
-    # Right after the build when Checks already passed, else once Checks pass on a push to main of this repo.
+    # Both completion orders reach a publisher; it reads current Checks before choosing a build.
     needs: build
     if: >-
-      !cancelled() && (needs.build.outputs.checks == 'success' || (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.head_repository.full_name == github.repository && contains(fromJSON('["push","workflow_dispatch"]'), github.event.workflow_run.event)))
+      !cancelled() && ((needs.build.result == 'success' && needs.build.outputs.checks != '') || (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.head_repository.full_name == github.repository && contains(fromJSON('["push","workflow_dispatch"]'), github.event.workflow_run.event)))
     # One publish at a time, so each sees the tag of the one before. A newer waiting one replaces an older waiting one.
     concurrency:
       group: release-publish
@@ -149,13 +150,25 @@ jobs:
           fetch-depth: 0
       - name: Find the build of this commit
         id: gate
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          if [ "${{ github.event_name }}" != workflow_run ]; then
-            echo "run=${{ github.run_id }}" >> "$GITHUB_OUTPUT"
+          controller=$(mktemp -d "$RUNNER_TEMP/release-controller.XXXXXX")
+          git -C "$GITHUB_WORKSPACE" archive "$CONTROLLER_SHA" \
+            .github/scripts/release-gate.sh .github/scripts/release-queries.sh | tar -x -C "$controller"
+          echo "controller=$controller/.github/scripts" >> "$GITHUB_OUTPUT"
+          sh "$controller/.github/scripts/release-gate.sh" publish
+      - name: Check whether this commit already shipped
+        id: completion
+        if: steps.gate.outputs.run
+        run: |
+          git fetch --quiet --force --tags origin
+          if [ -n "$(git tag --points-at "$SHA")" ]; then
+            echo "$SHA has a release already: $(git tag --points-at "$SHA" | tr '\n' ' ')"
           else
-            sh .github/scripts/release-gate.sh build
+            echo "needed=true" >> "$GITHUB_OUTPUT"
           fi
-      - if: steps.gate.outputs.run
+      - if: (steps.gate.outputs.run) && steps.completion.outputs.needed == 'true'
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           key: release-${{ steps.gate.outputs.run }}
@@ -164,37 +177,45 @@ jobs:
           fail-on-cache-miss: true
       # The steps below read the tag the build picked, as steps.version.outputs.tag.
       - name: Read the tag the build picked
-        if: steps.gate.outputs.run
+        if: (steps.gate.outputs.run) && steps.completion.outputs.needed == 'true'
         id: version
         run: |
-          git fetch --quiet --force --tags origin
-          if [ -n "$(git tag --points-at "$SHA")" ]; then
-            echo "$SHA has a release already: $(git tag --points-at "$SHA" | tr '\n' ' ')"
-          else
-            echo "tag=$(cat release-tag)" >> "$GITHUB_OUTPUT"
-          fi
-
+          echo "tag=$(cat release-tag)" >> "$GITHUB_OUTPUT"
       # Every app publishes to the workbench-soft.github.io repo, where the in-app updater looks.
       # Tags pushed with the workflow token don't trigger other workflows.
       - name: Tag the commit and publish the release
         if: steps.version.outputs.tag
         env:
+          RELEASE_CHECKS_TOKEN: ${{ github.token }}
+          RELEASE_GATE: ${{ steps.gate.outputs.controller }}/release-gate.sh
           TAG: ${{ steps.version.outputs.tag }}
           PUBLIC_REPO: workbench-soft/workbench-soft.github.io
           RELEASES_TOKEN: ${{ secrets.RELEASES_TOKEN }}
+        id: release_publish
         run: |
+          publication_started=${RELEASE_PUBLICATION_STARTED:-false}
+          release_write() {
+            if GH_TOKEN="$RELEASE_CHECKS_TOKEN" sh "$RELEASE_GATE" ready; then
+              publication_started=true
+              echo "started=true" >> "$GITHUB_OUTPUT"
+              "$@"
+            else
+              status=$?
+              [ "$status" -ne 3 ] || [ "$publication_started" = true ] || exit 0
+              exit "$status"
+            fi
+          }
           .github/scripts/release-notes.sh "$TAG" > "$RUNNER_TEMP/notes.md"
-          git tag "$TAG" "$SHA"
-          git push origin "$TAG"
+          release_write git tag "$TAG" "$SHA"
+          release_write git push origin "$TAG"
           export GH_TOKEN="$RELEASES_TOKEN"
-          gh release create "langflip-$TAG" "Langflip-${TAG#v}-windows-x64.exe" --repo "$PUBLIC_REPO" \
+          release_write gh release create "langflip-$TAG" "Langflip-${TAG#v}-windows-x64.exe" --repo "$PUBLIC_REPO" \
             --notes-file "$RUNNER_TEMP/notes.md" --title "Langflip $TAG"
           # Keep the last 3, as the other apps do.
           gh release list --repo "$PUBLIC_REPO" --limit 200 --json tagName --jq '.[].tagName' |
             grep '^langflip-v' | tail -n +4 | while read -r old; do
-              gh release delete "$old" --repo "$PUBLIC_REPO" --cleanup-tag --yes
+              release_write gh release delete "$old" --repo "$PUBLIC_REPO" --cleanup-tag --yes
             done
-
   cancel:
     # release-gate.sh cancels the Release runs of the commit.
     permissions:
@@ -208,6 +229,6 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ env.SHA }}
+          ref: ${{ github.workflow_sha }}
           sparse-checkout: .github/scripts
       - run: sh .github/scripts/release-gate.sh cancel

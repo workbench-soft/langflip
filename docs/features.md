@@ -100,7 +100,7 @@ Spec: [layout-switcher](../specs/layout-switcher.md).
 
 A double click on `Langflip.cmd` in the repo builds Langflip and installs it for the current user.
 
-- **Shortcuts** `Langflip.lnk` on the desktop and in the Start menu. They start `langflip.exe --show`. While Langflip runs, a double click on one opens `settings.toml` in the text editor. The Run value and the sign in task start Langflip with no argument, so a sign in opens no window.
+- **Shortcuts** `Langflip.lnk` on the desktop and in the Start menu. They start `langflip.exe --show`. While Langflip runs, a double click on one opens the structured Settings page. The Run value and the sign in task start Langflip with no argument, so a sign in opens no window.
 - **Installed apps** Langflip shows in Settings, Apps with its version and an Uninstall button.
 - **Uninstall** stops Langflip and removes the program folder, the shortcuts and the autostart. `settings.toml` stays.
 - **Limits** needs mise and the Rust toolchain. The release download has no installer.
@@ -138,7 +138,7 @@ A right click on the icon opens it.
 - **Start at sign in** start at login on or off.
 - **Exceptions (N)** Edit the lists at the top opens the exceptions window. Below it sit the words in `keep_words`. A click on a word removes it, and Langflip fixes it again.
 - **Language** picks the language of the menu and the tooltip: System language, or English, Русский, Deutsch, Français, Español, 中文, 日本語, 한국어, Norsk bokmål. Each language shows under its own name, and a check marks the current one. The menu changes at once, and `settings.toml` keeps the choice.
-- **Open the settings** opens `settings.toml` in the text editor. Langflip reads the change at the next window switch.
+- **Open the settings** opens named controls for correction, language, app exclusions and both word lists. Save confirms success or keeps the draft with an error. Advanced opens `settings.toml` for manual editing.
 - **Quit** quits.
 - **Access keys** each item has an underlined letter on Windows: F, S, E, L, O and Q in English. Windows shows the line once the menu opens from the keyboard, or always when the setting to underline access keys is on.
 - **Theme** on Windows the menu follows the light or dark theme of the system, and it stays sharp on a scaled screen.
@@ -154,7 +154,7 @@ Tray menu, Exceptions, Edit the lists. One window on Windows holds both lists si
 - **Always fix** `fix_words`. Langflip fixes these words at their end, at any length.
 - **Many at once** a word per line, or words split by spaces. A pasted list adds them all. Deleted lines leave the list.
 - **Save** writes both lists to `settings.toml` and updates the tray menu. Cancel or Esc drops the changes. A second click on the menu item brings the open window to the front.
-- **macOS** the item opens `settings.toml` in place of a window.
+- **macOS** the item opens the structured Settings page with both word lists.
 
 Spec: [layout-switcher](../specs/layout-switcher.md).
 

@@ -259,3 +259,23 @@ exceptions.cancel:
   ja: キャンセル
   ko: 취소
   nb: Avbryt
+status.ready:
+  en: "Ready"
+  ru: "Готово"
+  de: "Bereit"
+  fr: "Prêt"
+  es: "Listo"
+  zh: "已就绪"
+  ja: "準備完了"
+  ko: "준비됨"
+  nb: "Klar"
+status.blocked:
+  en: "Paused: open Settings to repair"
+  ru: "Приостановлено: откройте настройки"
+  de: "Pausiert: Einstellungen zur Reparatur öffnen"
+  fr: "En pause : ouvrir les réglages"
+  es: "En pausa: abre Ajustes para corregirlo"
+  zh: "已暂停：打开设置进行修复"
+  ja: "一時停止中：設定を開いて修復"
+  ko: "일시 중지됨: 설정을 열어 해결"
+  nb: "På pause: åpne Innstillinger for å rette"
