@@ -101,7 +101,7 @@ sequenceDiagram
 
 1. Langflip just fixed a word the person meant as typed, such as `vtnf` meant as a code name.
 2. The person presses Pause (Ctrl+F12 on macOS).
-3. Langflip puts the word back and switches the layout back.
+3. Langflip puts the word back and switches the layout back. Before Space, the person can keep typing; no Space is inserted, and the complete word is counted when it ends.
 4. The next time Langflip fixes the word again. A second Pause puts it back and adds it to the exceptions.
 5. The word shows in the tray menu under Exceptions («Исключения» in Russian). A click on it there removes it.
 6. Backspace or Ctrl+Z (Cmd+Z on macOS) as the first key after a fix adds the word to the exceptions at once. The key still does its job in the app. A click in the same window between the fix and the key changes nothing.
