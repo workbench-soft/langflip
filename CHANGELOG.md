@@ -15,6 +15,7 @@
 - **Windows compatibility** preserve caret text and task dialog callbacks with the new Windows bindings.
 - **Exceptions window** Exceptions, then Edit the lists in the tray menu opens both lists on Windows. Paste many words at once or delete lines, then Save.
 - **Ctrl+Z after a fix** makes the word an exception even when a click or a focus event in the same window came first.
+- **Undo while typing** Pause restores an automatically switched word without sending Space; a second Undo of the same completed word makes it an exception.
 - **Always fix** a word of any length in this list gets fixed at its end.
 
 - **Short words** words of 1 or 2 keys stay as typed. Shift+Pause on such a word converts it and makes Langflip fix it from then on.
