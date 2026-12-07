@@ -1,5 +1,23 @@
 use crate::{Engine, Fix, Lang, Stroke, UNDOS_TO_KEEP, layout};
 
+#[cfg(test)]
+mod tests;
+
+impl Fix {
+    /// Enter may have sent the message and Tab moved the focus, so after them only the layout switches.
+    pub fn for_end_key(self, space: bool) -> Fix {
+        if space || !self.retype_end {
+            return self;
+        }
+        Fix {
+            erase: 0,
+            text: String::new(),
+            retype_end: false,
+            ..self
+        }
+    }
+}
+
 impl Engine {
     /// Restore an automatic fix before or after the word ends.
     pub fn undo(&mut self) -> Option<Fix> {

@@ -36,7 +36,8 @@ pub(super) fn on_key(s: &mut State, event: &CGEvent, down: bool) -> bool {
             s.engine.undo()
         };
         if let Some(fix) = fix {
-            // Only a finished word had an end key, which the fix erased and types again.
+            let fix = fix.for_end_key(s.last_end_key == KeyCode::SPACE);
+            // Only a word Space finished had an end key, which the fix erased and types again.
             let end = fix.retype_end.then_some(s.last_end_key);
             send_fix(s, fix, end);
             return true;
