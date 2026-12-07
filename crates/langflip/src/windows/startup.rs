@@ -20,10 +20,7 @@ pub fn run(engine: Engine, settings: Settings, first_start: bool) {
         tray.set_language(settings.language.as_deref(), &settings.keep_words);
         STATE.with(|s| *s.borrow_mut() = Some(State::new(engine, settings, Some(tray))));
 
-        let _kb = SetWindowsHookExW(WH_KEYBOARD_LL, Some(keyboard_hook), None, 0)
-            .expect("the keyboard hook could not be set");
-        let _mouse = SetWindowsHookExW(WH_MOUSE_LL, Some(mouse_hook), None, 0)
-            .expect("the mouse hook could not be set");
+        assert!(set_hooks(), "the keyboard or mouse hook could not be set");
         let flags = WINEVENT_OUTOFCONTEXT | WINEVENT_SKIPOWNPROCESS;
         let _fg = SetWinEventHook(
             EVENT_SYSTEM_FOREGROUND,

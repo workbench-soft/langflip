@@ -5,6 +5,7 @@
 Langflip types a word again in the right layout while the person types it, and switches the layout for the rest of the word. When the first letters leave doubt, it waits for Space, Enter or Tab.
 
 - **Where** in any app, from the moment Langflip runs.
+- **After a busy moment** Windows drops the keyboard hook of an app that answers too slowly, and says nothing. Langflip sees input that missed its hooks and sets them again at the next focus or window change, or within 2 s while the person types.
 - **Which words** any length, digits included, Russian ЙЦУКЕН or English US QWERTY.
 - **While typed** from the 4th letter, once the typed letters start no dictionary word of their layout and the same keys in the other layout start one there and score higher.
 - **Words under 4 letters** change on Space, Enter, Tab or a sign, when the other layout gives a word at least 100 times as frequent: `z` turns into «я», `yt` into «не», `пше` into `git`. A dictionary word of 3 letters still wins over a typed string that is no word: `ytn` turns into «нет».

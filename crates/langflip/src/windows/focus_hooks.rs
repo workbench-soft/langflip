@@ -1,4 +1,5 @@
 use super::*;
+use windows::Win32::UI::WindowsAndMessaging::MSLLHOOKSTRUCT;
 
 mod variant;
 use variant::OwnedVariant;
@@ -8,6 +9,10 @@ pub(super) unsafe extern "system" fn mouse_hook(
     wparam: WPARAM,
     lparam: LPARAM,
 ) -> LRESULT {
+    if code >= 0 {
+        let info = unsafe { &*(lparam.0 as *const MSLLHOOKSTRUCT) };
+        hook_called(info.time);
+    }
     if code >= 0
         && matches!(
             wparam.0 as u32,
@@ -36,6 +41,7 @@ pub(super) unsafe extern "system" fn win_event(
 ) {
     // Each window keeps a layout of its own.
     wake_poll();
+    check_hooks();
     if event == EVENT_SYSTEM_FOREGROUND {
         foreground_changed();
     } else if event == EVENT_OBJECT_FOCUS {
