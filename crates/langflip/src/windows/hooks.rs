@@ -9,6 +9,7 @@ pub(super) unsafe extern "system" fn keyboard_hook(
         // A layout key such as Alt+Shift or Win+Space switches the layout of the window in front.
         wake_poll();
         let info = unsafe { &*(lparam.0 as *const KBDLLHOOKSTRUCT) };
+        hook_called(info.time);
         let down = wparam.0 as u32 == WM_KEYDOWN || wparam.0 as u32 == WM_SYSKEYDOWN;
         let swallow = hold_key(info, down).or_else(|| {
             with_state(|s| {

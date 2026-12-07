@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Keeps working after a busy moment** Windows drops the keyboard hook of an app that answers too slowly, and Langflip stopped fixing until a restart. Langflip now notices and sets its hooks again at the next click into a field or window change.
 - **Undo after Enter or Tab** Undo and Convert after a word that Enter or Tab ended switch the layout back and type nothing. A chat no longer gets the word sent a second time, and a form keeps the text of the next field.
 - **Current release checks** delayed callbacks cannot cancel a healthy retry or publish while current Checks are pending; release writes and publication recovery now have shell regression coverage.
 
