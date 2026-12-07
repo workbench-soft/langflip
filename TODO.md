@@ -2,7 +2,7 @@
 
 ## Code
 
-- [ ] A rerun of Release after the tag push worked but `gh release create` failed sees the tag and publishes nothing. A pipeline change only a live publish proves. [app-audits]
+- [ ] A rerun of Release after the tag push worked but `gh release create` failed sees the tag and publishes nothing. It happened live on 2026-12-07: run 47816181745 pushed `v2026.12.07.4`, then `gh release create` got HTTP 403. The fix belongs in the shared release template of `repo-ci`, so each app gets it. [app-audits]
 - [ ] macOS has no stuck-fix timeout, so a failed `post_key` holds every key. No Mac here. [app-audits]
 - [ ] Two pushes to `main` inside one build window take the same version, and the second publish fails at the tag push. The fix picks the version at publish, but the exe has it baked in. [app-audits]
 - [ ] The release workflow keeps 3 releases, so one can vanish under an open Update dialog and the download 404s. A pipeline change. [app-audits]
@@ -13,5 +13,5 @@
 
 ## Setup
 
-- [ ] Install langflip-v2026.12.07.3 with Undo after Enter: accept the Update dialog, or run `mise run install` in the langflip checkout, since auto mode refuses to stop the running Langflip (denied) [layout-switcher]
+- [ ] Install langflip-v2026.12.07.5 with Undo after Enter, the hook watchdog and the restart note: accept the Update dialog, or run `mise run install` in the langflip checkout, since auto mode refuses to stop the running Langflip (denied) [layout-switcher]
 - [ ] Auto mode: after this PR merges, fetch latest main, switch to it and run `mise run install`; then verify the printed version, running process, Run key and Task Scheduler entry. Run `mise run smoke` on the Windows desktop with other keyboard switchers closed. This session does not control that desktop. [ux-audit]
