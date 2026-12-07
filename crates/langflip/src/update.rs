@@ -4,12 +4,12 @@ use std::time::{Duration, SystemTime};
 
 use rust_i18n::t;
 use serde::Deserialize;
-use windows::Win32::Foundation::{LPARAM, WPARAM};
 use windows::Win32::Security::Cryptography::{BCRYPT_SHA256_ALG_HANDLE, BCryptHash};
-use windows::Win32::UI::Controls::{TD_INFORMATION_ICON, TD_WARNING_ICON};
-use windows::Win32::UI::WindowsAndMessaging::{PostThreadMessageW, WM_QUIT};
+use windows::Win32::UI::Controls::TD_INFORMATION_ICON;
 
 use crate::dialog::{self, ID_LATER, ID_UPDATE};
+
+mod finish;
 
 const RELEASES: &str =
     "https://api.github.com/repos/workbench-soft/workbench-soft.github.io/releases?per_page=100";
@@ -157,17 +157,7 @@ fn check(agent: &ureq::Agent, declined: &mut Option<String>, main_thread: u32) -
         *declined = Some(update.version);
         return DAY;
     }
-    match install(agent, &update) {
-        Ok(()) => {
-            crate::log::write(format_args!("updated to {}, restarting", update.version));
-            // The new copy waits for this one to quit and drop its mutex.
-            let _ = unsafe { PostThreadMessageW(main_thread, WM_QUIT, WPARAM(0), LPARAM(0)) };
-        }
-        Err(e) => {
-            crate::log::write(format_args!("update to {} failed: {e}", update.version));
-            dialog::show(&t!("update.failed"), "", &[], TD_WARNING_ICON);
-        }
-    }
+    finish::finish(install(agent, &update), &update.version, main_thread);
     DAY
 }
 
@@ -181,8 +171,8 @@ fn megabytes(bytes: u64, lang: &str) -> String {
     }
 }
 
-/// Downloads the exe, puts it in place of the running one and starts it.
-fn install(agent: &ureq::Agent, update: &Update) -> Result<(), Box<dyn std::error::Error>> {
+/// Downloads the exe and puts it in place of the running one. Returns the path to start.
+fn install(agent: &ureq::Agent, update: &Update) -> finish::Installed {
     let exe = std::env::current_exe()?;
     let bytes = agent
         .get(&update.url)
@@ -202,8 +192,7 @@ fn install(agent: &ureq::Agent, update: &Update) -> Result<(), Box<dyn std::erro
     let swapped = self_replace::self_replace(&file);
     let _ = std::fs::remove_file(&file);
     swapped?;
-    std::process::Command::new(exe).arg("--updated").spawn()?;
-    Ok(())
+    Ok(exe)
 }
 
 /// The bytes match the SHA-256 GitHub lists for the asset. A release without one installs nothing.
