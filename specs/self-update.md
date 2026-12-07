@@ -46,3 +46,10 @@ Offline, on a GitHub error or with no newer release, Langflip shows nothing and 
 - **Why** the app audit of 2026-11-10 found the update checked only the byte count, followed redirects to plain http, took any `.exe` asset and gave up on links under 49 KB/s.
 - **Changes** `update.rs` checks the asset `digest` with BCryptHash and installs nothing without one, sets `https_only`, matches `Langflip-<version>-windows-x64.exe` by name, takes a version of digits and dots only, and waits 30 s per read and 15 min in all. `Cargo.toml` adds the `Win32_Security_Cryptography` feature.
 - **Docs** `docs/features.md`, `README.md`, `docs/architecture.md`, `CHANGELOG.md`.
+
+### 2026-12-07 A failed restart after a good swap no longer says the update failed
+
+- **Why** the app audit found that a swap that worked, followed by a restart that failed, showed "Langflip could not update". The new exe was already in place, so the message was wrong and sent the person looking for a problem.
+- **Rule** a failure before the swap shows the old message. A swap that worked and a restart that failed show "Langflip updated to version X. The new version starts at your next sign-in." The old copy keeps running until then.
+- **Changes** `update.rs` returns the swapped exe from `install`. `update/finish.rs` starts it and picks the message. `locales/app.yml` adds `update.restart` in the 9 languages.
+- **Docs** `docs/features.md`, `CHANGELOG.md`, `TODO.md`.
