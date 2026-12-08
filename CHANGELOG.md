@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Update notices** the result and the next step appear as separate readable text, including when a new version starts at the next sign-in.
+
 - **Exceptions keyboard** Tab navigation uses Windows' dialog handling, and the native audit sends real input only to its owned foreground fixture.
 
 - **Accessibility checks** Windows menus and dialogs now have isolated native-tree audits in every supported language and both system colour preferences.

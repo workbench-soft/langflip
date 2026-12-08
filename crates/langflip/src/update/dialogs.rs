@@ -21,10 +21,20 @@ pub(crate) fn prompt(version: &str, bytes: u64) -> i32 {
 }
 
 pub(crate) fn failed() {
-    dialog::show(&t!("update.failed"), "", &[], TD_WARNING_ICON);
+    dialog::show(
+        &t!("update.failed"),
+        &t!("update.failedDetails"),
+        &[],
+        TD_WARNING_ICON,
+    );
 }
 
 pub(crate) fn restart_notice(version: &str) {
     let text = t!("update.restart", version = version);
-    dialog::show(&text, "", &[], TD_INFORMATION_ICON);
+    dialog::show(
+        &text,
+        &t!("update.restartDetails"),
+        &[],
+        TD_INFORMATION_ICON,
+    );
 }

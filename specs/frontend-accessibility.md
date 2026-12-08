@@ -28,8 +28,9 @@ Unexpected arguments, absent windows and unfinished startup fail the test.
 
 Exercise empty and populated exceptions, enabled and paused tray menus, the words
 and language submenus, welcome, update available, update failure and the restart
-notice after a successful swap. Both Windows colour preferences remain required. Use a disposable GitHub-hosted runner
-for theme changes, restore its original values in cleanup, and never change the
+notice after a successful swap. Both Windows colour preferences remain required.
+Use a disposable GitHub-hosted runner for theme changes, restore its original
+values in cleanup, and never change the
 person's desktop theme. Preserve existing Rust tests and macOS compilation.
 
 ## Limits and delivery
@@ -127,16 +128,16 @@ Every scene reached the engine; zero passed the complete acceptance gate.
 Parsed every `el.snapshot` in the retained A11yTest archives and counted
 all non-Pass leaf results, not just the first exception in the runner log.
 
-| Engine rule category | Non-Pass instances | Affected scenes |
-| --- | ---: | --- |
-| Name repeats localized control type | 216 | menus, exception editors |
-| Keyboard focusability | 180 | all ten scenes |
-| Name includes control type | 144 | menus |
-| Unexpected Value pattern | 144 | welcome, update dialogs |
-| Localized control type | 108 | exception editors, welcome, updates |
-| Menu child structure | 72 | four menu scenes |
-| Offscreen invalid rectangle | 36 | update failed, restart |
-| Named element without valid rectangle | 36 | update failed, restart |
+| Engine rule category                  | Non-Pass instances | Affected scenes                     |
+| ------------------------------------- | -----------------: | ----------------------------------- |
+| Name repeats localized control type   |                216 | menus, exception editors            |
+| Keyboard focusability                 |                180 | all ten scenes                      |
+| Name includes control type            |                144 | menus                               |
+| Unexpected Value pattern              |                144 | welcome, update dialogs             |
+| Localized control type                |                108 | exception editors, welcome, updates |
+| Menu child structure                  |                 72 | four menu scenes                    |
+| Offscreen invalid rectangle           |                 36 | update failed, restart              |
+| Named element without valid rectangle |                 36 | update failed, restart              |
 
 The previous null optional-content-pointer repair did not remove the last two
 findings. Do not count it as a verified UI fix. Use raw tree, native provider
@@ -144,3 +145,14 @@ and screenshot evidence to distinguish app-authored elements from Windows
 standard-control behavior. Preserve the scanner's fail-closed policy; no
 rule exemptions or conversion of uncertainty to pass. Full native acceptance
 and macOS/normal delivery checks remain required.
+
+## Update notice recovery details candidate
+
+[Run 47989087847](https://github.com/workbench-soft/langflip/actions/runs/47989087847)
+retained all 180 reports at `b693f64f`. Both update-notice scenes still exposed
+an empty offscreen native ContentText node in all 36 reports. Split the existing
+localized sentences into a headline and nonempty recovery details without
+changing their wording, version substitution, buttons or update behavior.
+The actual Windows fixture must prove one named, visible, bounded ContentText
+control for both notice scenes. Keep all engine findings and other native
+acceptance requirements unchanged; the full Windows run is still required.

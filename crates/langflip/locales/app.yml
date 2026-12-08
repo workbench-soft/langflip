@@ -160,25 +160,45 @@ update.later:
   ko: 나중에
   nb: Senere
 update.failed:
-  en: Langflip could not update. It tries again tomorrow.
-  ru: Langflip не смог обновиться. Он попробует завтра.
-  de: Langflip konnte sich nicht aktualisieren. Es versucht es morgen wieder.
-  fr: Langflip n’a pas pu se mettre à jour. Il réessaiera demain.
-  es: Langflip no pudo actualizarse. Lo intentará mañana.
-  zh: Langflip 更新失败。明天会再试。
-  ja: Langflip を更新できませんでした。明日もう一度試します。
-  ko: Langflip을 업데이트하지 못했어요. 내일 다시 시도해요.
-  nb: Langflip kunne ikke oppdatere seg. Det prøver igjen i morgen.
+  en: Langflip could not update.
+  ru: Langflip не смог обновиться.
+  de: Langflip konnte sich nicht aktualisieren.
+  fr: Langflip n’a pas pu se mettre à jour.
+  es: Langflip no pudo actualizarse.
+  zh: Langflip 更新失败。
+  ja: Langflip を更新できませんでした。
+  ko: Langflip을 업데이트하지 못했어요.
+  nb: Langflip kunne ikke oppdatere seg.
+update.failedDetails:
+  en: It tries again tomorrow.
+  ru: Он попробует завтра.
+  de: Es versucht es morgen wieder.
+  fr: Il réessaiera demain.
+  es: Lo intentará mañana.
+  zh: 明天会再试。
+  ja: 明日もう一度試します。
+  ko: 내일 다시 시도해요.
+  nb: Det prøver igjen i morgen.
 update.restart:
-  en: Langflip updated to %{version}. The new version starts at your next sign-in.
-  ru: Langflip обновлён до %{version}. Новая версия запустится при следующем входе в систему.
-  de: Langflip ist auf %{version} aktualisiert. Die neue Version startet bei der nächsten Anmeldung.
-  fr: Langflip est passé à la version %{version}. Elle démarrera à votre prochaine connexion.
-  es: Langflip se actualizó a %{version}. La nueva versión se abrirá la próxima vez que inicies sesión.
-  zh: Langflip 已更新到 %{version}。新版本会在下次登录时启动。
-  ja: Langflip を %{version} に更新しました。新しいバージョンは次のサインイン時に起動します。
-  ko: Langflip을 %{version}(으)로 업데이트했어요. 새 버전은 다음에 로그인할 때 시작돼요.
-  nb: Langflip er oppdatert til %{version}. Den nye versjonen starter neste gang du logger på.
+  en: Langflip updated to %{version}.
+  ru: Langflip обновлён до %{version}.
+  de: Langflip ist auf %{version} aktualisiert.
+  fr: Langflip est passé à la version %{version}.
+  es: Langflip se actualizó a %{version}.
+  zh: Langflip 已更新到 %{version}。
+  ja: Langflip を %{version} に更新しました。
+  ko: Langflip을 %{version}(으)로 업데이트했어요.
+  nb: Langflip er oppdatert til %{version}.
+update.restartDetails:
+  en: The new version starts at your next sign-in.
+  ru: Новая версия запустится при следующем входе в систему.
+  de: Die neue Version startet bei der nächsten Anmeldung.
+  fr: Elle démarrera à votre prochaine connexion.
+  es: La nueva versión se abrirá la próxima vez que inicies sesión.
+  zh: 新版本会在下次登录时启动。
+  ja: 新しいバージョンは次のサインイン時に起動します。
+  ko: 새 버전은 다음에 로그인할 때 시작돼요.
+  nb: Den nye versjonen starter neste gang du logger på.
 welcome.title:
   en: Langflip is on
   ru: Langflip включён

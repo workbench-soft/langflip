@@ -53,3 +53,9 @@ Offline, on a GitHub error or with no newer release, Langflip shows nothing and 
 - **Rule** a failure before the swap shows the old message. A swap that worked and a restart that failed show "Langflip updated to version X. The new version starts at your next sign-in." The old copy keeps running until then.
 - **Changes** `update.rs` returns the swapped exe from `install`. `update/finish.rs` starts it and picks the message. `locales/app.yml` adds `update.restart` in the 9 languages.
 - **Docs** `docs/features.md`, `CHANGELOG.md`, `TODO.md`.
+
+### 2026-12-08 Update notice recovery details
+
+- **Why** native accessibility audits exposed an empty text node in both update notices.
+- **Changes** keep the existing translated status and recovery instructions, but display them as a headline and a separate detail paragraph. The update schedule, version and dismissal behavior stay the same.
+- **Verification** the native audit must inspect the actual visible detail text and its bounds in every supported locale and both system colour preferences.

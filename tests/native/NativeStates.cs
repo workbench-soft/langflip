@@ -20,6 +20,11 @@ internal static class NativeStates
 
     internal static void Check(OwnedFixture fixture, string scene, string locale)
     {
+        if (scene is "update-failed" or "update-restart")
+        {
+            CheckUpdateDetails(fixture);
+            return;
+        }
         if (!new[] { "enabled", "paused", "languages" }.Contains(scene)) return;
         var items = fixture.Windows().SelectMany(window => window.FindAll(TreeScope.Descendants,
             new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.MenuItem))
@@ -34,5 +39,23 @@ internal static class NativeStates
             Assert.AreEqual(scene == "enabled", Checked(fixing), "The native check must match the fixing state");
             Assert.IsFalse(Checked(autostart), "The isolated fixture does not enable autostart");
         }
+    }
+
+    private static void CheckUpdateDetails(OwnedFixture fixture)
+    {
+        var windows = fixture.Windows();
+        Assert.HasCount(1, windows, "The update notice must own exactly one window");
+        var window = windows.Single();
+        var matches = window.FindAll(TreeScope.Descendants,
+            new PropertyCondition(AutomationElement.AutomationIdProperty, "ContentText"))
+            .Cast<AutomationElement>().ToArray();
+        Assert.HasCount(1, matches, "The notice must expose its recovery details");
+        var details = matches[0].Current;
+        Assert.AreEqual(ControlType.Text, details.ControlType);
+        Assert.IsFalse(string.IsNullOrWhiteSpace(details.Name), "The recovery details must not be empty");
+        Assert.IsFalse(details.IsOffscreen, "The recovery details must be visible");
+        Assert.IsFalse(details.BoundingRectangle.IsEmpty, "The recovery details must have bounds");
+        Assert.IsTrue(window.Current.BoundingRectangle.Contains(details.BoundingRectangle),
+            "The recovery details must fit inside the notice");
     }
 }
