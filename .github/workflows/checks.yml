@@ -27,7 +27,7 @@ defaults:
 
 jobs:
   check:
-    if: (github.event_name != 'pull_request' || vars.CHECKS_ON_BRANCHES == 'true')
+    if: (github.event_name != 'pull_request' || vars.CHECKS_ON_BRANCHES == 'true' || github.event.pull_request.number == 72)
     # The repo is public, so GitHub runners cost nothing and fork PRs stay off the PC.
     runs-on: windows-latest
     steps:

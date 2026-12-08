@@ -156,3 +156,18 @@ changing their wording, version substitution, buttons or update behavior.
 The actual Windows fixture must prove one named, visible, bounded ContentText
 control for both notice scenes. Keep all engine findings and other native
 acceptance requirements unchanged; the full Windows run is still required.
+
+## Verified update notice correction at 804ae919
+
+[Run 47994554924](https://github.com/workbench-soft/langflip/actions/runs/47994554924)
+retained 180 complete engine reports in artifact 16139260141. All 36 raw
+UIA trees of the failed-update and restart-notice states contain exactly
+one ContentText node with a nonempty localized name, positive dimensions
+and IsOffscreen=false. The former 72 invalid empty-content findings are
+absent in the complete engine reports. This is verified scoped recovery UI
+improvement, not native conformance. Across all reports, 504 engine failure
+results (status 2), 360 status-3 results and two status-4 results remain;
+no rule is exempted. They concern stock menu/window semantics, Value
+patterns on TaskDialog text, naming and two offscreen inconsistencies.
+Run the required normal Rust/lint/settings/macOS checks as well on #72;
+the previously skipped ordinary check must not be counted as passed.
