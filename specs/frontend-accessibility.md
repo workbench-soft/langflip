@@ -118,3 +118,29 @@ an empty string pointer to TaskDialogIndirect when there is no detail text.
 Keep the nonempty text and all scanner rules unchanged. A pointer regression
 checks both cases; fresh Windows evidence must establish the actual UIA result.
 No remaining platform-control findings are classified away or treated as passes.
+
+## Latest complete native evidence at 9bd8526e
+
+[Run 47932449332](https://github.com/workbench-soft/langflip/actions/runs/47932449332)
+retained [180 complete reports](https://github.com/workbench-soft/langflip/actions/runs/47932449332/artifacts/16108459680).
+Every scene reached the engine; zero passed the complete acceptance gate.
+Parsed every `el.snapshot` in the retained A11yTest archives and counted
+all non-Pass leaf results, not just the first exception in the runner log.
+
+| Engine rule category | Non-Pass instances | Affected scenes |
+| --- | ---: | --- |
+| Name repeats localized control type | 216 | menus, exception editors |
+| Keyboard focusability | 180 | all ten scenes |
+| Name includes control type | 144 | menus |
+| Unexpected Value pattern | 144 | welcome, update dialogs |
+| Localized control type | 108 | exception editors, welcome, updates |
+| Menu child structure | 72 | four menu scenes |
+| Offscreen invalid rectangle | 36 | update failed, restart |
+| Named element without valid rectangle | 36 | update failed, restart |
+
+The previous null optional-content-pointer repair did not remove the last two
+findings. Do not count it as a verified UI fix. Use raw tree, native provider
+and screenshot evidence to distinguish app-authored elements from Windows
+standard-control behavior. Preserve the scanner's fail-closed policy; no
+rule exemptions or conversion of uncertainty to pass. Full native acceptance
+and macOS/normal delivery checks remain required.
