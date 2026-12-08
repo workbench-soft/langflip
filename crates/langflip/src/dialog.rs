@@ -83,7 +83,11 @@ pub fn show(main: &str, content: &str, buttons: &[(i32, String)], icon: PCWSTR) 
 }
 
 fn content_pointer(content: &HSTRING) -> PCWSTR {
-    if content.is_empty() { PCWSTR(std::ptr::null()) } else { PCWSTR(content.as_ptr()) }
+    if content.is_empty() {
+        PCWSTR(std::ptr::null())
+    } else {
+        PCWSTR(content.as_ptr())
+    }
 }
 
 #[cfg(test)]
