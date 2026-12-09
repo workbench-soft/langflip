@@ -9,9 +9,3 @@
 - [ ] No third-party licence notices ship beside the exe. It needs a tool such as cargo-about and a new release asset. [app-audits]
 - [ ] `actions/checkout@v7` and `workbench-soft/ci/actions/setup@main` aren't pinned to a commit in the release job that reads `RELEASES_TOKEN`. The org setup action is shared, so pin it across all repos at once. [app-audits]
 - [ ] The tray icon ships one 32 px bitmap, so Windows scales it at 125% (20 px) and 250% (40 px). A size per DPI needs a new icon per scale from `tray-icon`. [ux-audit]
-
-## Setup
-
-- [ ] Install latest `main` with the short-word punctuation fix (#91): run `git fetch origin`, `git switch --detach origin/main` and `mise run install` in a langflip checkout, since auto mode refuses to stop the running Langflip (denied) [split-short-words]
-- [ ] Install langflip-v2026.12.07.5 with Undo after Enter, the hook watchdog and the restart note: accept the Update dialog, or run `mise run install` in the langflip checkout, since auto mode refuses to stop the running Langflip (denied) [layout-switcher]
-- [ ] Auto mode: after this PR merges, fetch latest main, switch to it and run `mise run install`; then verify the printed version, running process, Run key and Task Scheduler entry. Run `mise run smoke` on the Windows desktop with other keyboard switchers closed. This session does not control that desktop. [ux-audit]
