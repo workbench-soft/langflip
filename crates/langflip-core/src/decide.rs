@@ -100,6 +100,14 @@ pub fn decide_with(
         }
         // A short word scores too noisily: frequency decides it, at its end only.
         if letters(part) < MIN_LETTERS {
+            // Prefer a frequent typed word plus punctuation to a much rarer converted word.
+            // Still judge the variant without the punctuation, and honour explicit fixes above.
+            if let Some(stem) = typed.strip_suffix('.').or_else(|| typed.strip_suffix(','))
+                && cur.contains(stem)
+                && cur.zipf(stem) - oth.zipf(&swapped) >= SHORT_GAP
+            {
+                continue;
+            }
             // A one letter word of the other layout is in its dictionary: «я», «в», "a", "i".
             let target = match letters(part) {
                 1 => swapped_known,
