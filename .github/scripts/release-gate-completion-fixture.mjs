@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { runInNewContext } from "node:vm";
 import { fixture, job } from "./release-gate-fixture.mjs";
@@ -19,10 +19,15 @@ export function completionSteps(workflow) {
   const version = steps.findIndex((step) => /^ {8}id: version$/m.test(step));
   assert.ok(artifacts.length && artifacts.every((step) => index < step.position));
   assert.ok(version > index);
+  // The step env names the public repo and prefix; tests point the repo at the gh stub.
+  const env = Object.fromEntries(
+    [...steps[index].matchAll(/^ {10}(RELEASE_w+): (.+)$/gm)].map((m) => [m[1], m[2]]),
+  );
   const raw = steps[index].match(/^ {8}run: \|\n((?: {10}.*\n|\n)+)/m)?.[1];
   assert.ok(raw);
   return {
     body: raw.replace(/^ {10}/gm, ""),
+    env,
     guarded: [...artifacts.map(({ step }) => step), steps[version]],
   };
 }
@@ -57,6 +62,13 @@ export function completionContext(t, workflow) {
   const origin = join(f.root, "origin.git");
   git("init", "--quiet", "--bare", origin);
   git("remote", "add", "origin", origin);
+  const scripts = join(f.root, ".github", "scripts");
+  mkdirSync(scripts, { recursive: true });
+  copyFileSync(
+    new URL("./release-shipped.sh", import.meta.url),
+    join(scripts, "release-shipped.sh"),
+  );
+  Object.assign(f.env, completionSteps(workflow).env, { RELEASE_REPO: "test/public" });
   f.env.SHA = git("rev-parse", "HEAD");
   f.env.RELEASE_SHA = f.env.SHA;
   f.env.BUNDLE = "false";
@@ -70,11 +82,16 @@ export function completionContext(t, workflow) {
   return {
     ...f,
     git,
-    published() {
+    tagged() {
       const tag = `${prefix}v2099.1.1.1`;
       git("tag", tag);
       git("push", "--quiet", "origin", tag);
       git("tag", "--delete", tag);
+      return tag;
+    },
+    published() {
+      const tag = this.tagged();
+      writeFileSync(join(f.root, `public-${f.env.RELEASE_PREFIX ?? ""}${tag}`), '{"draft":false}');
     },
   };
 }

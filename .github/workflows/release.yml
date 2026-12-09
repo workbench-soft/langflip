@@ -158,13 +158,17 @@ jobs:
             .github/scripts/release-gate.sh .github/scripts/release-queries.sh | tar -x -C "$controller"
           echo "controller=$controller/.github/scripts" >> "$GITHUB_OUTPUT"
           sh "$controller/.github/scripts/release-gate.sh" publish
+      # A tag alone is no proof: run 47816181745 pushed its tag, then the release create got HTTP 403.
       - name: Check whether this commit already shipped
         id: completion
         if: steps.gate.outputs.run
+        env:
+          RELEASE_REPO: workbench-soft/workbench-soft.github.io
+          RELEASE_PREFIX: langflip-
         run: |
-          git fetch --quiet --force --tags origin
-          if [ -n "$(git tag --points-at "$SHA")" ]; then
-            echo "$SHA has a release already: $(git tag --points-at "$SHA" | tr '\n' ' ')"
+          shipped=$(sh .github/scripts/release-shipped.sh "$SHA")
+          if [ -n "$shipped" ]; then
+            echo "$SHA has a release already: $RELEASE_PREFIX$shipped"
           else
             echo "needed=true" >> "$GITHUB_OUTPUT"
           fi
@@ -206,11 +210,22 @@ jobs:
             fi
           }
           .github/scripts/release-notes.sh "$TAG" > "$RUNNER_TEMP/notes.md"
-          release_write git tag "$TAG" "$SHA"
-          release_write git push origin "$TAG"
+          # A rerun after a failed release create finds the tag at this commit already.
+          if [ "$(git rev-parse -q --verify "refs/tags/$TAG^{commit}" || true)" = "$SHA" ]; then
+            echo "$TAG is at $SHA already."
+          else
+            release_write git tag "$TAG" "$SHA"
+            release_write git push origin "$TAG"
+          fi
+          released=$(GH_TOKEN="$RELEASE_CHECKS_TOKEN" RELEASE_REPO="$PUBLIC_REPO" RELEASE_PREFIX=langflip- \
+            sh .github/scripts/release-shipped.sh --tag "$TAG")
           export GH_TOKEN="$RELEASES_TOKEN"
-          release_write gh release create "langflip-$TAG" "Langflip-${TAG#v}-windows-x64.exe" --repo "$PUBLIC_REPO" \
-            --notes-file "$RUNNER_TEMP/notes.md" --title "Langflip $TAG"
+          if [ "$released" = published ]; then
+            echo "langflip-$TAG is published already."
+          else
+            release_write gh release create "langflip-$TAG" "Langflip-${TAG#v}-windows-x64.exe" --repo "$PUBLIC_REPO" \
+              --notes-file "$RUNNER_TEMP/notes.md" --title "Langflip $TAG"
+          fi
           # Keep the last 3, as the other apps do.
           gh release list --repo "$PUBLIC_REPO" --limit 200 --json tagName --jq '.[].tagName' |
             grep '^langflip-v' | tail -n +4 | while read -r old; do

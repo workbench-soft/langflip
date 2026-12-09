@@ -76,6 +76,14 @@ case $2 in
     fi
     jq -r "$4" "$TEST_ROOT/producer"
     ;;
+  repos/test/public/releases/tags/*)
+    echo "shipped:${2##*/}" >>"$TEST_CALLS"
+    [ -f "$TEST_ROOT/public-${2##*/}" ] || {
+      echo "HTTP 404: Not Found" >&2
+      exit 1
+    }
+    jq -r "$4" "$TEST_ROOT/public-${2##*/}"
+    ;;
   *)
     echo "Unexpected request: $2" >&2
     exit 9
