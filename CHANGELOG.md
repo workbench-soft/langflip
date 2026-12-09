@@ -4,6 +4,7 @@
 
 - **Release rerun test** the release test now reads the real release name, so it catches a rerun that would look up the wrong release.
 - **Short words with punctuation** common English words such as `it.` no longer switch to Russian just because the punctuation key can type a Russian letter. Explicit fixes still apply.
+- **Word checks in smaller files** the short-word and first-letters checks moved into files of their own. Langflip picks the same words as before.
 
 - **Release finishes on a rerun** a Release that tagged the commit and then failed to publish now publishes on a rerun or the next run. A tag counts as shipped only once its public release exists.
 - **After an update** a swap that worked with a restart that failed no longer says the update failed. A note says the new version starts at the next sign-in.

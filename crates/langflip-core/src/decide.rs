@@ -5,6 +5,11 @@ use std::collections::HashSet;
 use crate::layout::{Lang, Stroke, in_word, text_for};
 use crate::model::Model;
 
+mod prefix;
+mod short;
+
+pub use prefix::{PREFIX_GAIN, decide_prefix, decide_prefix_with};
+
 /// Words with fewer letters wait for the end key and change by frequency.
 pub const MIN_LETTERS: usize = 4;
 
@@ -100,12 +105,7 @@ pub fn decide_with(
         }
         // A short word scores too noisily: frequency decides it, at its end only.
         if letters(part) < MIN_LETTERS {
-            // Prefer a frequent typed word plus punctuation to a much rarer converted word.
-            // Still judge the variant without the punctuation, and honour explicit fixes above.
-            if let Some(stem) = typed.strip_suffix('.').or_else(|| typed.strip_suffix(','))
-                && cur.contains(stem)
-                && cur.zipf(stem) - oth.zipf(&swapped) >= SHORT_GAP
-            {
+            if short::keeps_punctuated(cur, oth, &typed, &swapped) {
                 continue;
             }
             // A one letter word of the other layout is in its dictionary: «я», «в», "a", "i".
@@ -148,48 +148,4 @@ pub fn decide_with(
     let mut text = text_for(&strokes[..len], other);
     text.push_str(&text_for(&strokes[len..], current));
     Some(Choice { convert: len, text })
-}
-
-/// How much higher the other layout must score on the first letters of a word.
-/// `mise run eval` measures the effect of a change.
-pub const PREFIX_GAIN: f32 = 1.0;
-
-/// Returns the text in the other layout when a word still being typed is in the wrong layout.
-pub fn decide_prefix(
-    model: &Model,
-    strokes: &[Stroke],
-    current: Lang,
-    keep_words: &HashSet<String>,
-) -> Option<String> {
-    decide_prefix_with(model, strokes, current, keep_words, PREFIX_GAIN)
-}
-
-/// [`decide_prefix`] with a chosen gain, for tuning.
-pub fn decide_prefix_with(
-    model: &Model,
-    strokes: &[Stroke],
-    current: Lang,
-    keep_words: &HashSet<String>,
-    gain: f32,
-) -> Option<String> {
-    let other = current.other();
-    // "hello," may end here, and Space decides it.
-    let last = strokes.last()?;
-    if letters(strokes) < MIN_LETTERS
-        || !in_word(last.key, current)
-        || !strokes.iter().all(|s| in_word(s.key, other))
-    {
-        return None;
-    }
-    let typed = text_for(strokes, current).to_lowercase();
-    if model.lang(current).starts_word(&typed) || keep_words.iter().any(|w| w.starts_with(&typed)) {
-        return None;
-    }
-    let swapped = text_for(strokes, other).to_lowercase();
-    if !model.lang(other).starts_word(&swapped) {
-        return None;
-    }
-    let typed_score = model.lang(current).score_start(&typed);
-    let swapped_score = model.lang(other).score_start(&swapped);
-    (swapped_score - typed_score > gain).then(|| text_for(strokes, other))
 }
