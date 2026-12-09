@@ -44,7 +44,8 @@ for (const workflow of workflows) {
     const result = f.run("bash", ["-e", "-o", "pipefail", "-c", body]);
     assert.equal(result.status, 0, result.stderr);
     assert.equal(result.output, "needed=true\n");
-    assert.deepEqual(result.trace, [`shipped:${f.env.RELEASE_PREFIX ?? ""}${tag}`]);
+    // The step env reaches the script, so the read names the langflip- release.
+    assert.deepEqual(result.trace, [`shipped:langflip-${tag}`]);
   });
   if (workflow.publish.includes("actions/play-upload@")) {
     await test(`${workflow.name} an APK release cannot suppress a Play bundle`, (t) => {
