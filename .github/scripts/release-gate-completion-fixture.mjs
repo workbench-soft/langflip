@@ -21,7 +21,7 @@ export function completionSteps(workflow) {
   assert.ok(version > index);
   // The step env names the public repo and prefix; tests point the repo at the gh stub.
   const env = Object.fromEntries(
-    [...steps[index].matchAll(/^ {10}(RELEASE_w+): (.+)$/gm)].map((m) => [m[1], m[2]]),
+    [...steps[index].matchAll(/^ {10}(RELEASE_\w+): (.+)$/gm)].map((m) => [m[1], m[2]]),
   );
   const raw = steps[index].match(/^ {8}run: \|\n((?: {10}.*\n|\n)+)/m)?.[1];
   assert.ok(raw);
