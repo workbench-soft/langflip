@@ -487,6 +487,29 @@ mod tests {
     }
 
     #[test]
+    fn keeps_common_short_words_with_punctuation() {
+        for word in ["it", "it.", "It.", "IT.", "it,", "is."] {
+            let mut e = engine();
+            type_keys(&mut e, word, Lang::En);
+            assert_eq!(e.end_word(Some(Lang::En)), None, "{word}");
+            type_keys(&mut e, word, Lang::En);
+            assert_eq!(e.sign(Sign::Slash, true, Some(Lang::En)), None, "{word}");
+        }
+    }
+
+    #[test]
+    fn short_punctuation_words_still_respect_manual_fixes() {
+        assert_eq!(fixed("ufk.", Lang::En).as_deref(), Some("галю"));
+        assert_eq!(fixed("dc.", Lang::En).as_deref(), Some("всю"));
+        let mut e = engine();
+        e.fix_words.insert("it.".to_owned());
+        let fix = type_word(&mut e, "it.", Lang::En).unwrap();
+        assert_eq!((fix.text.as_str(), fix.switch_to), ("шею", Lang::Ru));
+        e.keep_words.insert("it.".to_owned());
+        assert_eq!(type_word(&mut e, "it.", Lang::En), None);
+    }
+
+    #[test]
     fn fixes_words_of_3_letters() {
         for (typed, lang, word) in [
             ("rfr", Lang::En, "как"),

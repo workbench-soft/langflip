@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Short words with punctuation** common English words such as `it.` no longer switch to Russian just because the punctuation key can type a Russian letter. Explicit fixes still apply.
+
 - **Release finishes on a rerun** a Release that tagged the commit and then failed to publish now publishes on a rerun or the next run. A tag counts as shipped only once its public release exists.
 - **After an update** a swap that worked with a restart that failed no longer says the update failed. A note says the new version starts at the next sign-in.
 - **Keeps working after a busy moment** Windows drops the keyboard hook of an app that answers too slowly, and Langflip stopped fixing until a restart. Langflip now notices and sets its hooks again at the next click into a field or window change.
