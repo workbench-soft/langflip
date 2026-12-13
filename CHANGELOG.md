@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Settings language names carry their own language codes so screen readers can choose the appropriate pronunciation.
+
 - Show how to preview the Settings page with a disposable configuration file.
 
 - **Release rerun test** the release test now reads the real release name, so it catches a rerun that would look up the wrong release.

@@ -9,3 +9,7 @@
 - [ ] No third-party licence notices ship beside the exe. It needs a tool such as cargo-about and a new release asset. [app-audits]
 - [ ] `actions/checkout@v7` and `workbench-soft/ci/actions/setup@main` aren't pinned to a commit in the release job that reads `RELEASES_TOKEN`. The org setup action is shared, so pin it across all repos at once. [app-audits]
 - [ ] The tray icon ships one 32 px bitmap, so Windows scales it at 125% (20 px) and 250% (40 px). A size per DPI needs a new icon per scale from `tray-icon`. [ux-audit]
+
+## Other
+
+- [ ] Install the latest checked Langflip main build on Windows: from the Langflip checkout run `mise run install` after updating to latest main; confirm the printed version and both autostart entries (denied) [settings-option-language-20261213]

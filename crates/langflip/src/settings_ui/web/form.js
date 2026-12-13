@@ -17,7 +17,11 @@ export function show(snapshot, replace = true) {
     if (language instanceof HTMLSelectElement) {
       language.replaceChildren(
         new Option(label("system"), ""),
-        ...snapshot.languages.map(([code, name]) => new Option(name, code)),
+        ...snapshot.languages.map(([code, name]) => {
+          const option = new Option(name, code);
+          option.lang = code;
+          return option;
+        }),
       );
       language.value = snapshot.values.language ?? "";
     }

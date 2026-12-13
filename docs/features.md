@@ -140,7 +140,7 @@ A right click on the icon opens it.
 - **Start at sign in** start at login on or off.
 - **Exceptions (N)** Edit the lists at the top opens the exceptions window. Below it sit the words in `keep_words`. A click on a word removes it, and Langflip fixes it again.
 - **Language** picks the language of the menu and the tooltip: System language, or English, Русский, Deutsch, Français, Español, 中文, 日本語, 한국어, Norsk bokmål. Each language shows under its own name, and a check marks the current one. The menu changes at once, and `settings.toml` keeps the choice.
-- **Open the settings** opens named controls for correction, language, app exclusions and both word lists. Save confirms success or keeps the draft with an error. Advanced opens `settings.toml` for manual editing.
+- **Open the settings** opens named controls for correction, language, app exclusions and both word lists. Language names declare their own language for assistive technology. Save confirms success or keeps the draft with an error. Advanced opens `settings.toml` for manual editing.
 - **Quit** quits.
 - **Access keys** each item has an underlined letter on Windows: F, S, E, L, O and Q in English. Windows shows the line once the menu opens from the keyboard, or always when the setting to underline access keys is on.
 - **Theme** on Windows the menu follows the light or dark theme of the system, and it stays sharp on a scaled screen.
