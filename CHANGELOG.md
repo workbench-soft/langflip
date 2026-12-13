@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Keep the Settings language accessibility regression and platform parity documentation compatible with repository formatting checks.
+
 - Settings language names carry their own language codes so screen readers can choose the appropriate pronunciation.
 
 - Show how to preview the Settings page with a disposable configuration file.
