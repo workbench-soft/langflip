@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Show how to preview the Settings page with a disposable configuration file.
+
 - **Release rerun test** the release test now reads the real release name, so it catches a rerun that would look up the wrong release.
 - **Short words with punctuation** common English words such as `it.` no longer switch to Russian just because the punctuation key can type a Russian letter. Explicit fixes still apply.
 - **Word checks in smaller files** the short-word and first-letters checks moved into files of their own. Langflip picks the same words as before.

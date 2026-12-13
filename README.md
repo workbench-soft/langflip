@@ -101,6 +101,15 @@ panels and choose **Check access again**. Langflip retries the keyboard connecti
 while it runs. If macOS still requires a restart, restart Langflip after granting
 access. A malformed settings file stays intact until you repair it and reload.
 
-For a disposable settings-page check without keyboard hooks or autostart changes,
-run the debug app with `--settings-preview <path-to-test-settings.toml>`. The file
-must already exist. This mode prints a local URL and runs until stopped.
+### Preview Settings with a disposable file
+
+Create `preview-settings.toml` in a temporary folder and put `enabled = false`
+in it. Use this file for the preview so **Save changes** writes to the test
+file. From the repository root, pass its path after `--`:
+
+```sh
+mise x -- cargo run -p langflip -- --settings-preview "path/to/preview-settings.toml"
+```
+
+Open the local URL printed in the terminal, then press Ctrl+C when you finish.
+Preview mode runs without keyboard hooks or autostart changes.
