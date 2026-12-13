@@ -42,3 +42,8 @@ other system language gets English. The Language submenu picks another one.
   and the tooltip, with no restart. An edit of the file by hand does the same.
 - **Steps** this spec, then the setting, the submenu and its strings, then the
   docs and the changelog.
+
+### 2026-12-13 Settings language names
+
+- **Why** language names in the Settings picker must declare their own language so assistive technology can choose the appropriate pronunciation (WCAG 3.1.2).
+- **What** all nine native names use their language code in the HTML option. The localized System language option inherits the page language. Selection and saving work as before.

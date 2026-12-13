@@ -15,6 +15,19 @@ export async function editAndRecover(page: Page, fixture: Fixture) {
     .filter({ hasText: "Settings loaded" })
     .waitFor();
   await audit(page, "Loaded native settings form");
+  const language = page.getByLabel("Language", { exact: true });
+  const options = await language.locator("option").evaluateAll((nodes) =>
+    nodes.map((node) => [node.getAttribute("value"), node.getAttribute("lang")]),
+  );
+  assert.deepEqual(options, [
+    ["", null],
+    ...["en", "ru", "de", "fr", "es", "zh", "ja", "ko", "nb"].map((code) => [code, code]),
+  ]);
+  const originalLanguage = await language.inputValue();
+  await language.focus();
+  await language.selectOption("ja");
+  assert.equal(await language.inputValue(), "ja");
+  await language.selectOption(originalLanguage);
   await keep.fill("keptword");
   const save = page.getByRole("button", { name: "Save changes", exact: true });
   await save.focus();
