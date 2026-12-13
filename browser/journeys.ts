@@ -16,9 +16,10 @@ export async function editAndRecover(page: Page, fixture: Fixture) {
     .waitFor();
   await audit(page, "Loaded native settings form");
   const language = page.getByLabel("Language", { exact: true });
-  const options = await language.locator("option").evaluateAll((nodes) =>
-    nodes.map((node) => [node.getAttribute("value"), node.getAttribute("lang")]),
-  );
+  const optionElements = language.locator("option");
+  const options = await optionElements.evaluateAll((nodes) => {
+    return nodes.map((node) => [node.getAttribute("value"), node.getAttribute("lang")]);
+  });
   assert.deepEqual(options, [
     ["", null],
     ...["en", "ru", "de", "fr", "es", "zh", "ja", "ko", "nb"].map((code) => [code, code]),
