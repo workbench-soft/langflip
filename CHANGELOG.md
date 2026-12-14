@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Windows manifest version** use the same calendar version as the executable file and product metadata.
+
 - CI pins mise-action v5.6.0 and the shared source-lines guard v2026.12.15.1.
 
 - Record the exact Windows release and ChatGPT first-word smoke test still awaiting local confirmation.

@@ -19,3 +19,12 @@ fn refuses_legacy_package_versions() {
 fn refuses_invalid_dates() {
     build_version::display("2026.229.1");
 }
+
+#[test]
+fn windows_manifest_identity_uses_the_calendar_version() {
+    let manifest = build_version::manifest_with_version(
+        r#"<assemblyIdentity version="APP_VERSION"/>"#,
+        "2026.12.15.4",
+    );
+    assert_eq!(manifest, r#"<assemblyIdentity version="2026.12.15.4"/>"#);
+}
