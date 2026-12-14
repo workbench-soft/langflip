@@ -66,7 +66,10 @@ On macOS, allow Langflip (or the terminal running it) in System Settings, Privac
 ## Build and release
 
 ```bash
+# Windows
 mise run build
+# macOS (development)
+mise x -- cargo build --release -p langflip
 ```
 
 The binary lands in `target/release/`. `mise run install`, the same as a double click on `Langflip.cmd`, builds it and installs it on this PC in `%LOCALAPPDATA%\Programs\Langflip`, in place of the running copy. Windows builds stamp both Cargo packages with the Sydney date and sequence, then restore the checkout. Cargo encodes `2026.12.15.1` as `2026.1215.1`; the executable and installer show the full date. Local builds use sequence `0`; release builds use the release tag.

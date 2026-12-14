@@ -35,7 +35,55 @@ try {
         [regex]::Matches($lockText, $lockPattern).Count -ne 2) {
         throw 'Expected one workspace version and two Langflip lock entries.'
     }
-    $replacement = '1' + $package + '2'
+    $replacement = '
+    [IO.File]::WriteAllText($manifest, [regex]::Replace($manifestText, $manifestPattern, $replacement))
+    [IO.File]::WriteAllText($lockfile, [regex]::Replace($lockText, $lockPattern, $replacement))
+    $env:LANGFLIP_UPDATE_ENABLED = '1'
+    Write-Host "Building Langflip $Version"
+    & cargo build --locked --release -p langflip
+    if ($LASTEXITCODE -ne 0) { throw "Cargo build failed: $LASTEXITCODE" }
+    $info = (Get-Item (Join-Path $target 'release\langflip.exe')).VersionInfo
+    if ($info.ProductVersion -ne $Version -or $info.FileVersion -ne $Version) {
+        throw "Expected $Version, got $($info.ProductVersion) / $($info.FileVersion)"
+    }
+}
+finally {
+    try {
+        foreach ($path in $original.Keys) {
+            [IO.File]::WriteAllBytes($path, $original[$path])
+        }
+    }
+    finally {
+        $env:LANGFLIP_UPDATE_ENABLED = $previousUpdates
+        Pop-Location
+        $guard.Dispose()
+    }
+}
+ + '{1}' + $package + '
+    [IO.File]::WriteAllText($manifest, [regex]::Replace($manifestText, $manifestPattern, $replacement))
+    [IO.File]::WriteAllText($lockfile, [regex]::Replace($lockText, $lockPattern, $replacement))
+    $env:LANGFLIP_UPDATE_ENABLED = '1'
+    Write-Host "Building Langflip $Version"
+    & cargo build --locked --release -p langflip
+    if ($LASTEXITCODE -ne 0) { throw "Cargo build failed: $LASTEXITCODE" }
+    $info = (Get-Item (Join-Path $target 'release\langflip.exe')).VersionInfo
+    if ($info.ProductVersion -ne $Version -or $info.FileVersion -ne $Version) {
+        throw "Expected $Version, got $($info.ProductVersion) / $($info.FileVersion)"
+    }
+}
+finally {
+    try {
+        foreach ($path in $original.Keys) {
+            [IO.File]::WriteAllBytes($path, $original[$path])
+        }
+    }
+    finally {
+        $env:LANGFLIP_UPDATE_ENABLED = $previousUpdates
+        Pop-Location
+        $guard.Dispose()
+    }
+}
+ + '{2}'
     [IO.File]::WriteAllText($manifest, [regex]::Replace($manifestText, $manifestPattern, $replacement))
     [IO.File]::WriteAllText($lockfile, [regex]::Replace($lockText, $lockPattern, $replacement))
     $env:LANGFLIP_UPDATE_ENABLED = '1'
