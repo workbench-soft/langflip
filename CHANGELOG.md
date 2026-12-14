@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Install instructions** follow the latest published calendar version instead of a hard-coded release number.
+
 - **Windows manifest version** use the same calendar version as the executable file and product metadata.
 
 - CI pins mise-action v5.6.0 and the shared source-lines guard v2026.12.15.1.

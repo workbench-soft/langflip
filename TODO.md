@@ -12,4 +12,4 @@
 
 ## Other
 
-- [ ] On Windows, update Langflip to `2026.12.15.3` (accept its update prompt, or run `mise run install` from latest main); confirm the installed version and both autostart entries, then open a brand-new ChatGPT conversation and immediately type `ghbdtn`, expecting `привет`. If it still fails, attach the last 100 lines of `%LOCALAPPDATA%\\Langflip\\langflip.log`. [new-chat-first-word]
+- [ ] On Windows, update Langflip to the latest published calendar version (accept its update prompt, or run `mise run install` from latest main); confirm the installed version and both autostart entries, then open a brand-new ChatGPT conversation and immediately type `ghbdtn`, expecting `привет`. If it still fails, attach the last 100 lines of `%LOCALAPPDATA%\\Langflip\\langflip.log`. [new-chat-first-word]
