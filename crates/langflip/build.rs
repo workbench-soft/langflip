@@ -33,7 +33,7 @@ fn main() {
         .set_version_info(winresource::VersionInfo::FILEVERSION, packed(&version))
         .set_version_info(winresource::VersionInfo::PRODUCTVERSION, packed(&version))
         .set_icon("assets/icon.ico")
-        .set_manifest(MANIFEST);
+        .set_manifest(&build_version::manifest_with_version(MANIFEST, &version));
     res.compile().expect("compile the Windows resources");
 }
 
@@ -69,7 +69,7 @@ fn packed(version: &str) -> u64 {
 
 const MANIFEST: &str = r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0">
-  <assemblyIdentity type="win32" name="WorkbenchSoft.Langflip" version="1.0.0.0"/>
+  <assemblyIdentity type="win32" name="WorkbenchSoft.Langflip" version="APP_VERSION"/>
   <description>Langflip</description>
   <trustInfo xmlns="urn:schemas-microsoft-com:asm.v3">
     <security>

@@ -25,7 +25,7 @@ Each push to `main` runs Checks and builds a release beside them. The release pu
 
 ## Update 2026-12-15: calendar versions
 
-- **Version** the Windows build helper stamps both Cargo packages and their lock entries from the Sydney date and sequence, builds with the lockfile, verifies the executable version and restores the original files. Local installs use sequence zero; the Release workflow supplies its tag. The binary decodes Cargo's three-component version to the same four-component Android format.
+- **Version** the Windows build helper stamps both Cargo packages and their lock entries from the Sydney date and sequence, builds with the lockfile, verifies the executable version and restores the original files. Local installs use sequence zero; the Release workflow supplies its tag. The binary decodes Cargo's three-component version to the same four-component Android format. Windows file metadata and the application manifest identity use that same value.
 
 ## Update 2026-12-05: delayed callbacks respect current Checks
 

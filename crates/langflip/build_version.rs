@@ -23,3 +23,7 @@ pub fn display(version: &str) -> String {
     );
     format!("{year:04}.{month:02}.{day:02}.{sequence}")
 }
+
+pub fn manifest_with_version(source: &str, version: &str) -> String {
+    source.replace("version=\"APP_VERSION\"", &format!("version=\"{version}\""))
+}
