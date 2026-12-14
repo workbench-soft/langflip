@@ -79,7 +79,7 @@ sequenceDiagram
     P->>A: ет and Space
 ```
 
-When a new chat or input field opens on Windows, the person can begin typing immediately. A focus notification that arrives after the first key but occurred before it does not clear the new word. Actual later field changes and password fields retain their normal reset and protection.
+When a new chat or input field opens on Windows, the person can begin typing immediately. A focus notification that arrives after the first key but occurred before it does not clear the new word. Actual later field changes and password fields retain their normal reset and protection. If the new editor changes its focus again while the first word is being typed, Langflip can recover the tracked prefix from a matching caret response before deciding the word.
 
 ## Go on with a word
 

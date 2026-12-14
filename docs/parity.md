@@ -9,3 +9,4 @@ The browser regression checks option language metadata and selection. Actual pla
 
 - Delayed caret read invalidation: Windows only; macOS does not perform asynchronous UI Automation caret reads. Windows regression coverage added; runtime verification pending.
 - Delayed focus notification handling: Windows only (WinEvent and keyboard timestamps). macOS does not use WinEvent. Native Windows reproduction remains a separate acceptance check.
+- Repeated Windows focus recovery and ready caret dispatch: Windows-specific events and UI Automation; the shared engine validates the candidate. macOS already skips key releases and does not use UI Automation. Native browser verification pending.

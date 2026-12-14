@@ -72,7 +72,7 @@ pub(super) fn update_focus(s: &mut State, focus: (isize, i32, i32), password: bo
         s.caret_id += 1;
         return;
     }
-    lose_word(s, "focus");
+    lose_focus_word(s);
     s.skip_word = false;
 }
 

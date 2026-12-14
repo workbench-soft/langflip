@@ -5,6 +5,7 @@
 pub mod decide;
 pub mod layout;
 pub mod model;
+mod caret_recovery;
 mod undo;
 
 use std::collections::{HashMap, HashSet};
@@ -43,6 +44,8 @@ struct Lost {
     word_lang: Option<Lang>,
     switched_from: Option<Lang>,
     shown: String,
+    /// An earlier contiguous candidate, to be used only if the actual caret text confirms it.
+    longer: Option<Box<Lost>>,
 }
 
 pub struct Engine {
@@ -226,40 +229,6 @@ impl Engine {
         Some((self.kept, lang))
     }
 
-    /// A focus change inside an app dropped the word, though the text still ends with it. The
-    /// word goes on as it was, with the keys typed since then. Returns true when it did.
-    fn restore_lost(&mut self, before_caret: &str) -> bool {
-        let Some(lost) = self.lost.take() else {
-            return false;
-        };
-        // Keys typed since the reset join the word, unless they started a word of their own.
-        let fresh = self.word_lang.is_none() && self.switched_from.is_none();
-        let Some(added) = self.shown.clone().filter(|_| fresh) else {
-            return false;
-        };
-        let lost_only = before_caret.strip_suffix(&lost.shown);
-        let full = before_caret
-            .strip_suffix(&added)
-            .and_then(|t| t.strip_suffix(&lost.shown));
-        let Some(rest) = full.or(lost_only.filter(|_| added.is_empty())) else {
-            return false;
-        };
-        if rest.chars().last().is_some_and(char::is_alphanumeric) {
-            return false;
-        }
-        if !added.is_empty() && (lost.switched_from.is_some() || lost.word_lang.is_some()) {
-            return false;
-        }
-        let mut buffer = lost.buffer;
-        buffer.append(&mut self.buffer);
-        self.buffer = buffer;
-        self.kept = lost.kept;
-        self.word_lang = lost.word_lang;
-        self.switched_from = lost.switched_from;
-        self.shown = Some(lost.shown + &added);
-        true
-    }
-
     /// How many keys the word being typed has.
     pub fn word_len(&self) -> usize {
         self.buffer.len()
@@ -278,6 +247,7 @@ impl Engine {
                 word_lang: self.word_lang,
                 switched_from: self.switched_from,
                 shown,
+                longer: None,
             });
         }
         // A focus change can come between a fix and its Ctrl+Z, so the mark of the fix stays.
@@ -426,6 +396,7 @@ impl Engine {
 mod tests {
     use super::*;
 
+    mod focus_recovery;
     mod short_words;
 
     fn engine() -> Engine {

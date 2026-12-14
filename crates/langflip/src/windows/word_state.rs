@@ -26,6 +26,26 @@ pub(super) fn drop_word(s: &mut State, why: &str) {
 /// any, sits before the caret.
 pub(super) fn lose_word(s: &mut State, why: &str) {
     drop_word(s, why);
+    request_caret(s);
+}
+
+/// Focus notifications may interrupt a single editor repeatedly while it is being created.
+pub(super) fn lose_focus_word(s: &mut State) {
+    s.caret_id += 1;
+    s.word_started_at = None;
+    let keys = s.engine.word_len();
+    if keys > 0 {
+        debug(format_args!("drop a word of {keys} keys: focus"));
+    }
+    if s.password || s.skip_window || !s.settings.enabled || s.skip_word {
+        s.engine.reset();
+    } else {
+        s.engine.reset_for_focus();
+    }
+    request_caret(s);
+}
+
+fn request_caret(s: &State) {
     if s.settings.enabled && !s.skip_window && !s.password {
         s.caret.request(s.caret_id);
     }
@@ -33,12 +53,14 @@ pub(super) fn lose_word(s: &mut State, why: &str) {
 
 /// The text before the caret arrived. The word it ends with is the start of the next keys.
 pub(super) fn go_on_with_caret_word() {
-    with_state(|s| {
-        let Some((id, text)) = s.caret.take() else {
-            return;
-        };
+    with_state(apply_ready_caret);
+}
+
+/// A ready result can precede its posted wake-up message in the Windows queue.
+pub(super) fn apply_ready_caret(s: &mut State) {
+    if let Some((id, text)) = s.caret.take() {
         apply_caret_word(s, id, &text);
-    });
+    }
 }
 
 /// Track only the start of a fresh word, not text restored from the caret.

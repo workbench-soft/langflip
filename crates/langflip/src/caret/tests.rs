@@ -1,4 +1,14 @@
-use super::decode_text;
+use super::{Caret, decode_text};
+use std::sync::mpsc::channel;
+
+impl Caret {
+    pub(crate) fn with_result(id: u64, text: &str) -> Self {
+        let (requests, _) = channel();
+        let (outbox, results) = channel();
+        outbox.send((id, text.to_owned())).unwrap();
+        Self { requests, results }
+    }
+}
 use windows::core::BSTR;
 
 #[test]
