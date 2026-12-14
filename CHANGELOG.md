@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Faster Settings checks** download only the Chromium headless shell used by browser tests.
+
 - Keep the Windows sign-in encoding regression test compatible with the current Rust lint checks.
 
 - **Windows sign-in** the task document and its encoding can now be tested without creating a scheduled task. Sign-in behavior stays the same.
