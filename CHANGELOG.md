@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Checks** restore dictionary lookup benchmark formatting so regression and performance checks can run.
+
 - **Word lookup** search only the dictionary range matching the first UTF-8 byte, or Cyrillic character, when checking words and prefixes. Word ordering, duplicate frequencies and matching rules stay the same.
 
 - **Russian letter case** use the fixed Cyrillic alphabet for uppercase conversion instead of the general Unicode case lookup. Shift, Caps Lock and digits behave as before.
