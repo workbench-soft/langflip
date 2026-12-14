@@ -1,14 +1,15 @@
 //! Windows: puts the name, the publisher, the version, the icon and a manifest into langflip.exe.
 //! Defender treats an exe with no file details as more suspicious.
 
+mod build_version;
+
 fn main() {
-    println!("cargo:rerun-if-env-changed=LANGFLIP_VERSION");
+    println!("cargo:rerun-if-env-changed=LANGFLIP_UPDATE_ENABLED");
     println!("cargo:rerun-if-changed=assets/icon.ico");
-    // The release workflow sets a date version such as 2026.10.30.1. Local builds keep the Cargo one.
-    let version = std::env::var("LANGFLIP_VERSION")
-        .unwrap_or_else(|_| std::env::var("CARGO_PKG_VERSION").unwrap());
-    // The update check compares it with the releases on GitHub.
+    let version = build_version::display(&std::env::var("CARGO_PKG_VERSION").unwrap());
+    let updates = u8::from(std::env::var("LANGFLIP_UPDATE_ENABLED").as_deref() == Ok("1"));
     println!("cargo:rustc-env=LANGFLIP_VERSION={version}");
+    println!("cargo:rustc-env=LANGFLIP_UPDATE_ENABLED={updates}");
     tray_pixels();
     if std::env::var("CARGO_CFG_TARGET_OS").as_deref() != Ok("windows") {
         return;
