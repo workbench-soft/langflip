@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Keep the Windows sign-in encoding regression test compatible with the current Rust lint checks.
+
 - **Windows sign-in** the task document and its encoding can now be tested without creating a scheduled task. Sign-in behavior stays the same.
 
 - Keep the Settings language accessibility regression and platform parity documentation compatible with repository formatting checks.
