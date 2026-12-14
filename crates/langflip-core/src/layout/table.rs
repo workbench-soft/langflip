@@ -2,6 +2,9 @@
 
 use super::Key;
 
+mod reverse;
+pub(super) use reverse::stroke_for;
+
 // Each row: key, English lower, English shifted, Russian lower.
 pub(super) const TABLE: [(Key, char, char, char); 43] = [
     (Key::A, 'a', 'A', 'ф'),
