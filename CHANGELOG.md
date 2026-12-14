@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **First word in a new chat** recover the whole word across repeated focus notifications, consume ready caret replies before judging the next key, and ignore non-word events during a busy state borrow.
+
 - **Caret word lookup** use a direct character-to-key index instead of scanning the keyboard table when reading existing text; preserve case and supported characters.
 
 - **First word in a new field** keep newly typed keys when a Windows focus notification arrives late, without changing password-field protection.

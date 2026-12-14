@@ -2,16 +2,13 @@ use super::*;
 
 /// Returns true to swallow the event.
 pub(super) fn on_key(s: &mut State, info: &KBDLLHOOKSTRUCT, down: bool) -> bool {
-    if !down {
+    let vk = VIRTUAL_KEY(info.vkCode as u16);
+    if !down || is_modifier(vk) {
         return false;
     }
-    let vk = VIRTUAL_KEY(info.vkCode as u16);
     if vk == VK_PAUSE {
         s.caret_id += 1;
         return manual_fix(s);
-    }
-    if is_modifier(vk) {
-        return false;
     }
     // A character another app types with `KEYEVENTF_UNICODE`. Its scan code holds the character:
     // read as a scan code, the character "1" would be the N key.
@@ -51,6 +48,7 @@ pub(super) fn on_key(s: &mut State, info: &KBDLLHOOKSTRUCT, down: bool) -> bool 
         s.engine.backspace(s.last_end_vk == VK_SPACE);
         return false;
     }
+    apply_ready_caret(s);
     if let Some(sign) = sign {
         end_caret_read(s, vk);
         let lang = layout(s);

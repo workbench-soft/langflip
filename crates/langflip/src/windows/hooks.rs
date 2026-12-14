@@ -11,18 +11,27 @@ pub(super) unsafe extern "system" fn keyboard_hook(
         let info = unsafe { &*(lparam.0 as *const KBDLLHOOKSTRUCT) };
         hook_called(info.time);
         let down = wparam.0 as u32 == WM_KEYDOWN || wparam.0 as u32 == WM_SYSKEYDOWN;
-        let swallow = hold_key(info, down).or_else(|| {
-            with_state(|s| {
-                let swallow = on_key(s, info, down);
-                save_lists(s);
-                swallow
-            })
-        });
-        if swallow == Some(true) {
+        if dispatch_key(info, down) {
             return LRESULT(1);
         }
     }
     unsafe { CallNextHookEx(None, code, wparam, lparam) }
+}
+
+/// Non-word events must not mark the buffer as missing a key during a busy state borrow.
+pub(super) fn dispatch_key(info: &KBDLLHOOKSTRUCT, down: bool) -> bool {
+    if let Some(swallow) = hold_key(info, down) {
+        return swallow;
+    }
+    if !down || is_modifier(VIRTUAL_KEY(info.vkCode as u16)) {
+        return false;
+    }
+    with_state(|s| {
+        let swallow = on_key(s, info, down);
+        save_lists(s);
+        swallow
+    })
+    .unwrap_or(false)
 }
 
 /// Lets the events of a fix through and holds typed keys while a fix is on its way.
