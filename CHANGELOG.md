@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Key lookup** use direct indexing instead of scanning the keyboard table for every key. English and Russian mappings stay unchanged.
+
 - **Settings recovery** pause correction and keep the known exceptions if the settings file disappears during a reload.
 
 - **Lower dictionary memory** adjacent words share a single boundary offset instead of storing two per word. Word matching and frequencies stay unchanged.

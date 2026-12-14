@@ -26,7 +26,7 @@ flowchart TB
 
 ## Modules
 
-- **`langflip-core::layout`** key positions named after US keys, and the letters each layout puts on them. Static tables for US QWERTY and Russian ЙЦУКЕН.
+- **`langflip-core::layout`** key positions named after US keys, and the letters each layout puts on them. Static tables for US QWERTY and Russian ЙЦУКЕН. Key-to-letter lookup indexes the table directly; a compile-time check keeps the key order aligned.
 - **`langflip-core::model`** reads `langflip.model`: per language an alphabet, a table of letter-triple log probabilities and a dictionary.
 - **`langflip-core::decide`** compares the word as typed with the same keys in the other layout.
 - **`langflip-core::Engine`** the word buffer, the last word for Undo and the manual fix, `keep_words` and `fix_words`.
