@@ -70,7 +70,7 @@ pub(super) fn on_key(s: &mut State, info: &KBDLLHOOKSTRUCT, down: bool) -> bool 
     if let Some(key) = key {
         let caps = unsafe { GetKeyState(VK_CAPITAL.0.into()) } & 1 != 0;
         let lang = layout(s);
-        if let Some(fix) = s.engine.key(Stroke::new(key, shift, caps), lang) {
+        if let Some(fix) = track_stroke(s, Stroke::new(key, shift, caps), lang, info.time) {
             debug(format_args!(
                 "switch while typed in {lang:?}: fix of {} keys",
                 fix.erase

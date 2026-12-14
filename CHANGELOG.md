@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **First word in a new field** keep newly typed keys when a Windows focus notification arrives late, without changing password-field protection.
+
 - **Checks** restore word-scoring benchmark formatting without changing its measurements or test coverage.
 
 - **Word scoring** use direct character codes for English and Russian letters, with the same model scores and unknown-character handling.

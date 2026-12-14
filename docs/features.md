@@ -25,6 +25,7 @@ The person comes back to a word and types more letters onto it. Langflip leaves 
 - **Any layout** «при» plus «ятно» stays «приятно», «привет» plus `cndbt` stays «приветcndbt», «Windows» plus «ом» stays «Windowsом».
 - **How it finds the word** Backspace right after Space brings the last word back, on both systems. On Windows a click, an arrow, a shortcut or a field change makes Langflip read the word before the caret through UI Automation.
 - **A field change in the middle of a word** some apps, such as ChatGPT and other Chromium apps, report a focus change while the person types. When the text before the caret still ends with the word being typed, Langflip goes on with it and judges it at its end.
+- **Delayed focus notifications** Windows keeps a fresh word when the focus changed before its first key but the notification arrived later, as can happen when opening a new chat. A real later focus change still resets it.
 - **Delayed caret reads** Windows discards results from before a window change, word boundary or Backspace so earlier text cannot suppress a new word's correction.
 - **Limits** apps without the UI Automation text pattern give no word, and the letters count as a new word. On macOS only Backspace after Space works.
 

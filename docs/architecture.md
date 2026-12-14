@@ -110,7 +110,8 @@ A word that was on screen before the caret gets no decision:
 
 1. The engine holds the keys of that word in front of the new ones, with its layout. Backspace right after Space gives it the last word. On Windows `caret.rs` reads up to 40 characters before the caret through UI Automation, on its own thread 40 ms after a click, a sign, a shortcut or a focus change, and `layout::word_before` turns the last word into keys.
 2. New keys stay as typed, in either layout. The engine still holds the word, so they don't get judged as a word of their own.
-3. A reset keeps the word it drops, with the text it has on screen. When the text before the caret still ends with that word, `continue_word` brings it back as it was, keys typed since then included. Chromium apps send a focus event in the middle of a word, and this keeps the word open to a decision.
+3. Windows compares the timestamp of a changed focus notification with the first key of a fresh word. If the focus changed strictly before that key, a delayed notification keeps the word and invalidates the old caret request. Equal timestamps, real later changes, restored text and protected fields still reset the word.
+4. A reset keeps the word it drops, with the text it has on screen. When the text before the caret still ends with that word, `continue_word` brings it back as it was, keys typed since then included. Chromium apps send a focus event in the middle of a word, and this keeps the word open to a decision.
 
 Right after a fix, `Engine::reject` takes Backspace or Ctrl+Z (Cmd+Z) as a no: the word as typed joins `keep_words`. After a switch while typed, the whole word joins once it ends. `take_lists_changed` tells the platform layer to save `keep_words` and `fix_words`. The fixed word stays in `fix_word` past `reset`, so a focus event inside the same window doesn't end Ctrl+Z. A key, Undo, Convert or `forget_fix` on a window change clears it.
 

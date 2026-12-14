@@ -37,7 +37,7 @@ pub(super) unsafe extern "system" fn win_event(
     object: i32,
     child: i32,
     _thread: u32,
-    _time: u32,
+    time: u32,
 ) {
     // Each window keeps a layout of its own.
     wake_poll();
@@ -49,17 +49,31 @@ pub(super) unsafe extern "system" fn win_event(
         debug(format_args!(
             "focus {hwnd:?} {object} {child} password {password}"
         ));
-        with_state(|s| {
-            s.password = password;
-            // Some apps repeat the focus event for the same field, which keeps the word.
-            let focus = (hwnd.0 as isize, object, child);
-            if s.last_focus != focus {
-                s.last_focus = focus;
-                lose_word(s, "focus");
-                s.skip_word = false;
-            }
-        });
+        with_state(|s| update_focus(s, (hwnd.0 as isize, object, child), password, time));
     }
+}
+
+/// A delayed notification must not discard keys typed after the actual focus change.
+pub(super) fn update_focus(s: &mut State, focus: (isize, i32, i32), password: bool, time: u32) {
+    let changed = s.last_focus != focus || s.password != password;
+    s.password = password;
+    if !changed {
+        return;
+    }
+    s.last_focus = focus;
+    // WinEvent and keyboard timestamps use the same wrapping Windows tick clock.
+    // Equal timestamps are ambiguous. Keep the existing conservative reset in that case.
+    if !password
+        && !s.skip_word
+        && s.engine.word_len() > 0
+        && s.word_started_at
+            .is_some_and(|start| (start.wrapping_sub(time) as i32) > 0)
+    {
+        s.caret_id += 1;
+        return;
+    }
+    lose_word(s, "focus");
+    s.skip_word = false;
 }
 
 /// The focused object reports itself as protected: a password field.
