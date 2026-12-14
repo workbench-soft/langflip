@@ -459,3 +459,14 @@ platforms; compilation or a browser test does not establish those native states.
 - **Change** move the task document and UTF-16LE encoding into `autostart/task.rs`. Keep the Run key, task name, XML, repetition and process calls unchanged.
 - **Checks** retain the escaping test and check the byte order mark, Unicode text and the sign-in repetition without starting a task.
 - **Docs** update the architecture and changelog.
+
+## Russian case conversion
+
+The forward keyboard mapping uses the fixed Russian alphabet for uppercase
+letters: the contiguous а–я range maps to А–Я and ё maps to Ё. Digits remain
+unchanged; English mapping, Shift and Caps Lock semantics remain identical.
+The regression test compares all 43 keys in both layouts and every Shift/Caps
+Lock combination against the previous Unicode conversion. The release-mode
+lookup benchmark compares mixed-case and uppercase Russian samples using the
+median of seven alternating measurement pairs; CI runs it with the other lookup
+benchmarks.
