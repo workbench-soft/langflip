@@ -53,7 +53,10 @@ fn measure(
 #[ignore = "comparative release-mode benchmark; run explicitly in checks"]
 fn dictionary_bucket_lookup_benchmark() {
     let russian = "абвгдеёжзийклмнопрстуфхцчшщъыьэюя";
-    for (label, alphabet) in [("English", "abcdefghijklmnopqrstuvwxyz"), ("Russian", russian)] {
+    for (label, alphabet) in [
+        ("English", "abcdefghijklmnopqrstuvwxyz"),
+        ("Russian", russian),
+    ] {
         let mut text = String::new();
         let mut queries = Vec::new();
         for c in alphabet.chars() {
