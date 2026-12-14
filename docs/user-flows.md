@@ -79,6 +79,8 @@ sequenceDiagram
     P->>A: ет and Space
 ```
 
+When a new chat or input field opens on Windows, the person can begin typing immediately. A focus notification that arrives after the first key but occurred before it does not clear the new word. Actual later field changes and password fields retain their normal reset and protection.
+
 ## Go on with a word
 
 1. «привет» sits in the text, and the English layout is on.

@@ -8,3 +8,4 @@ This initial scoped record covers the shared Settings language picker. Other fea
 The browser regression checks option language metadata and selection. Actual platform screen-reader pronunciation remains a separate acceptance check.
 
 - Delayed caret read invalidation: Windows only; macOS does not perform asynchronous UI Automation caret reads. Windows regression coverage added; runtime verification pending.
+- Delayed focus notification handling: Windows only (WinEvent and keyboard timestamps). macOS does not use WinEvent. Native Windows reproduction remains a separate acceptance check.

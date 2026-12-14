@@ -14,6 +14,7 @@ pub(super) fn save_lists(s: &mut State) {
 /// Drops the word being typed, and logs why when it had keys.
 pub(super) fn drop_word(s: &mut State, why: &str) {
     s.caret_id += 1;
+    s.word_started_at = None;
     let keys = s.engine.word_len();
     if keys > 0 {
         debug(format_args!("drop a word of {keys} keys: {why}"));
@@ -40,16 +41,33 @@ pub(super) fn go_on_with_caret_word() {
     });
 }
 
+/// Track only the start of a fresh word, not text restored from the caret.
+pub(super) fn track_stroke(
+    s: &mut State,
+    stroke: Stroke,
+    lang: Option<Lang>,
+    time: u32,
+) -> Option<Fix> {
+    if s.engine.word_len() == 0 {
+        s.word_started_at = Some(time);
+    }
+    s.engine.key(stroke, lang)
+}
+
 /// A word boundary or window change invalidates any outstanding caret read.
 pub(super) fn end_caret_read(s: &mut State, vk: VIRTUAL_KEY) {
     s.caret_id += 1;
     s.last_end_vk = vk;
+    s.word_started_at = None;
 }
 
 /// Only a read from the current input context can restore a word.
 pub(super) fn apply_caret_word(s: &mut State, id: u64, text: &str) {
     if id == s.caret_id && s.settings.enabled && !s.skip_window && !s.password && !s.skip_word {
         let word = s.engine.continue_word(text);
+        if word.is_some() {
+            s.word_started_at = None;
+        }
         debug(format_args!("word before the caret: {word:?}"));
     }
 }
