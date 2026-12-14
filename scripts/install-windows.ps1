@@ -5,11 +5,9 @@ $ErrorActionPreference = "Stop"
 
 $dir = Join-Path $env:LOCALAPPDATA "Programs\Langflip"
 $exe = Join-Path $dir "langflip.exe"
-# A date version like the release one, so Explorer shows which build is installed.
-$env:LANGFLIP_VERSION = (Get-Date -Format "yyyy.M.d") + ".0"
-
-cargo build --release -p langflip
-if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+# Use the same stamped Cargo and executable versions as CI.
+& (Join-Path $PSScriptRoot 'build-windows.ps1')
+$version = (Get-Item 'target\release\langflip.exe').VersionInfo.ProductVersion
 
 # A running copy locks the exe, and two copies would fix each word twice.
 Get-Process langflip -ErrorAction SilentlyContinue | Stop-Process -Force
@@ -35,7 +33,7 @@ $key = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Langflip"
 New-Item $key -Force | Out-Null
 $entry = @{
     DisplayName     = "Langflip"
-    DisplayVersion  = $env:LANGFLIP_VERSION
+    DisplayVersion  = $version
     Publisher       = "Workbench Soft"
     DisplayIcon     = $exe
     InstallLocation = $dir
@@ -52,7 +50,7 @@ Start-Process $exe -WorkingDirectory $dir
 Start-Sleep -Seconds 2
 if (-not (Get-Process langflip -ErrorAction SilentlyContinue)) { Write-Output "langflip.exe didn't start"; exit 1 }
 $run = (Get-ItemProperty "HKCU:\Software\Microsoft\Windows\CurrentVersion\Run" -ErrorAction SilentlyContinue).Langflip
-Write-Output "installed $($env:LANGFLIP_VERSION) at $exe"
+Write-Output "installed $version at $exe"
 Write-Output "autostart: $(if ($run) { $run } else { 'off' })"
 $task = schtasks.exe /Query /TN Langflip /XML 2>$null | Out-String
 Write-Output "sign in task: $(if ($task -match '<Command>(.+)</Command>') { $Matches[1] } else { 'off' })"

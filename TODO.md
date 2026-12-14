@@ -13,3 +13,4 @@
 ## Other
 
 - [ ] Install the latest checked Langflip main build on Windows: from the Langflip checkout run `mise run install` after updating to latest main; confirm the printed version and both autostart entries, then open a new ChatGPT conversation and type the first word in the wrong layout without waiting (denied) [settings-option-language-20261213]
+- [ ] Verify the date-stamped Windows build with `mise run install` on latest main, including Cargo output, installed executable file version, and both autostart entries. [calendar-version]

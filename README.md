@@ -66,10 +66,10 @@ On macOS, allow Langflip (or the terminal running it) in System Settings, Privac
 ## Build and release
 
 ```bash
-mise x -- cargo build --release -p langflip
+mise run build
 ```
 
-The binary lands in `target/release/`. `mise run install`, the same as a double click on `Langflip.cmd`, builds it and installs it on this PC in `%LOCALAPPDATA%\Programs\Langflip`, in place of the running copy. Set `LANGFLIP_VERSION` to give it a version other than the one in `Cargo.toml`.
+The binary lands in `target/release/`. `mise run install`, the same as a double click on `Langflip.cmd`, builds it and installs it on this PC in `%LOCALAPPDATA%\Programs\Langflip`, in place of the running copy. Windows builds stamp both Cargo packages with the Sydney date and sequence, then restore the checkout. Cargo encodes `2026.12.15.1` as `2026.1215.1`; the executable and installer show the full date. Local builds use sequence `0`; release builds use the release tag.
 
 Each push to `main` that changes code makes a release. `.github/workflows/release.yml` builds `langflip.exe` on a GitHub Windows runner beside Checks. A failed Checks run cancels the build, and once Checks pass the release publishes `Langflip-<version>-windows-x64.exe` in the public [workbench-soft.github.io releases](https://github.com/workbench-soft/workbench-soft.github.io/releases), with a date version such as `v2026.10.30.1`. It needs the `RELEASES_TOKEN` secret. The exe is unsigned yet, and there is no macOS build.
 

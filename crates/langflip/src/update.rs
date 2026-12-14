@@ -84,9 +84,9 @@ fn newest(releases: Vec<Release>, current: &str) -> Option<Update> {
         .filter(|u| numbers(&u.version) > numbers(current))
 }
 
-/// A release build has a date version. A dev build has the Cargo one and shows no dialog, so the smoke test sees none.
+/// Installed and published builds enable updates; ordinary Cargo builds do not.
 pub fn is_release() -> bool {
-    numbers(VERSION)[0] >= 2000
+    env!("LANGFLIP_UPDATE_ENABLED") == "1"
 }
 
 /// Starts the checks in a release build.
@@ -349,7 +349,7 @@ mod tests {
                 "Langflip-2026.11.03.1-windows-x64.exe",
             )]
         };
-        // `mise run install` writes the day without a leading zero and a 0 counter.
+        // Older local installs used unpadded dates; new ones use a zero counter.
         assert!(newest(releases(), "2026.11.3.0").is_some());
         assert!(newest(releases(), "2026.11.3").is_some());
         assert!(newest(releases(), "2026.9.30.4").is_some());

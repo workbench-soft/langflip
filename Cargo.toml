@@ -3,7 +3,7 @@ resolver = "3"
 members = ["crates/langflip-core", "crates/langflip"]
 
 [workspace.package]
-version = "0.1.0"
+version = "2026.1215.0"
 edition = "2024"
 license = "MIT"
 repository = "https://github.com/workbench-soft/langflip"

@@ -63,6 +63,10 @@ run = [
 description = "Score the model on model/testset.tsv"
 run = "cargo run --release -p langflip-core --example evaluate"
 
+[tasks.build]
+description = "Build the date-versioned Windows executable"
+run = "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-windows.ps1"
+
 [tasks.install]
 description = "Build from this checkout and install it on this PC in place of the running Langflip (Windows)"
 run = "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/install-windows.ps1"

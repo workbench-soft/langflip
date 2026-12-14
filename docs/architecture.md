@@ -43,7 +43,7 @@ flowchart TB
 - **`langflip::theme`** on Windows, lets the tray menu follow a dark system theme through uxtheme.
 - **`langflip::show`** on Windows, the `--show` start of the shortcuts. A second copy signals the event `LocalLangflipShow` and quits. The running copy waits on the event on its own thread and opens `settings.toml`.
 - **`langflip::settings`** `settings.toml` in the user's app data folder.
-- **`crates/langflip/build.rs`** writes the name, publisher, version and a manifest into `langflip.exe`. The manifest asks for Common Controls 6 and Per Monitor V2 DPI awareness. The release build passes its date version in `LANGFLIP_VERSION`.
+- **`crates/langflip/build.rs`** writes the name, publisher, version and a manifest into `langflip.exe`. The manifest asks for Common Controls 6 and Per Monitor V2 DPI awareness. The Windows build helper stamps Cargo with the Sydney calendar version; the build script decodes the four-part release label and embeds it as `LANGFLIP_VERSION`.
 
 ## The path of a key press
 
