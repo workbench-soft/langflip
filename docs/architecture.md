@@ -32,7 +32,7 @@ flowchart TB
 - **`langflip-core::Engine`** the word buffer, the last word for Undo and the manual fix, `keep_words` and `fix_words`.
 - **Undo** `langflip-core/src/undo.rs` restores a known active switched word and defers the exception count until its delimiter.
 - **`langflip::windows`** `WH_KEYBOARD_LL` and `WH_MOUSE_LL` hooks, `SetWinEventHook` for window and focus changes, `SendInput` for the fix. A 250 ms timer reads the layout for the tray icon for 2 s after each key, click or focus change, then stops. Windows sends no event to another process when a window switches its layout. `watchdog.rs` marks each hook call and compares it with `GetLastInputInfo` on each layout read and each focus or window event. Input more than 1 s past the last hook call means Windows dropped the hooks after a timeout, and `set_hooks` sets both again.
-- **`langflip::autostart`** Windows autostart: the Run key, and a Task Scheduler task through `schtasks.exe` for when Explorer skips the Run key.
+- **`langflip::autostart`** Windows autostart: the Run key, and a Task Scheduler task through `schtasks.exe` for when Explorer skips the Run key. `autostart/task.rs` generates the task document and UTF-16 bytes without starting a process.
 - **`langflip::macos`** a session `CGEventTap`, `CGEvent` posts for the fix, Text Input Sources for the layout.
 - **`langflip::tray`** the tray icon and menu, shared by both systems.
 - **`langflip::log`** the Windows decision log in `%LOCALAPPDATA%\Langflip\langflip.log`, 1 MB, then `langflip.old.log`. Key counts, app names and decisions, never letters.
