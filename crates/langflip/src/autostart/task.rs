@@ -54,10 +54,8 @@ mod tests {
         let bytes = xml_bytes(exe, user);
         assert_eq!(&bytes[..2], &[0xFF, 0xFE]);
         assert_eq!(bytes.len() % 2, 0);
-        let units: Vec<u16> = bytes[2..]
-            .chunks_exact(2)
-            .map(|pair| u16::from_le_bytes([pair[0], pair[1]]))
-            .collect();
+        let (pairs, _) = bytes[2..].as_chunks::<2>();
+        let units: Vec<u16> = pairs.iter().copied().map(u16::from_le_bytes).collect();
         let xml = String::from_utf16(&units).unwrap();
         assert_eq!(xml, task_xml(exe, user));
         assert!(xml.contains(exe));
