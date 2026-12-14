@@ -17,8 +17,8 @@ Offline, on a GitHub error or with no newer release, Langflip shows nothing and 
 ## How it works: modules, files, data
 
 - **Check** `crates/langflip/src/update.rs` runs on a thread of its own. It asks `https://api.github.com/repos/workbench-soft/workbench-soft.github.io/releases?per_page=100` with `ureq`, then picks the highest non-draft `langflip-v*` tag that has an `.exe` asset.
-- **Version** `build.rs` passes the version into the code as `LANGFLIP_VERSION`: the date version the Release workflow sets, such as `2026.11.02.1`, or the Cargo one in a local build. A version whose first number is under 2000 is a dev build and skips the check, so `cargo run` and `mise run smoke` show no dialog.
-- **Compare** both versions split on dots into numbers, and the longer list wins on a tie, so `2026.11.3.0` from `mise run install` sits below `2026.11.03.1`.
+- **Version** `build.rs` passes the version into the code as `LANGFLIP_VERSION`: the Android-style date decoded from Cargo, such as `2026.11.02.1` from `2026.1102.1`. The Windows build helper enables updates explicitly for installed and published builds; ordinary Cargo builds and smoke tests show no update dialog.
+- **Compare** both versions split on dots into numbers, and the longer list wins on a tie, so `2026.11.03.0` from `mise run install` sits below `2026.11.03.1`.
 - **Dialog** a Windows task dialog on the update thread, so the keyboard hook and the fix messages on the main thread keep running. The exe manifest asks for Common Controls 6, where the task dialog lives.
 - **Swap** the exe downloads to `%TEMP%\langflip-<version>.exe`. A size other than the one GitHub lists fails the update. `self-replace` puts the file in place of the running exe, which Windows keeps locked.
 - **Restart** the update thread starts the new exe with `--updated`, then tells the main thread to quit. The new copy waits up to 10 seconds for the old copy's single instance mutex to go.

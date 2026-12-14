@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Build versions** use the Sydney calendar date for Cargo, Windows file details, local installs and releases, instead of a separate semantic version.
+
 - **Caret word lookup** use a direct character-to-key index instead of scanning the keyboard table when reading existing text; preserve case and supported characters.
 
 - **First word in a new field** keep newly typed keys when a Windows focus notification arrives late, without changing password-field protection.
