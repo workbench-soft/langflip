@@ -1,4 +1,5 @@
 use super::Dictionary;
+use std::fmt::Write as _;
 
 #[test]
 fn the_dictionary_finds_words_and_starts_in_any_order() {
@@ -33,7 +34,6 @@ fn dictionary_offsets_halve_index_storage() {
     let count = 3_000;
     let mut input = String::new();
     for i in (0..count).rev() {
-        use std::fmt::Write as _;
         writeln!(input, "word{i:04}\t42").unwrap();
     }
     let d = Dictionary::new(&input);
