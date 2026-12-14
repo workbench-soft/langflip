@@ -470,3 +470,13 @@ Lock combination against the previous Unicode conversion. The release-mode
 lookup benchmark compares mixed-case and uppercase Russian samples using the
 median of seven alternating measurement pairs; CI runs it with the other lookup
 benchmarks.
+
+## Dictionary search ranges
+
+Exact and prefix searches use a contiguous range indexed by the first UTF-8
+byte, split further for Cyrillic characters. The dictionary keeps its sorted
+words, shared offsets, and duplicate frequency selection. Empty prefixes still
+match any nonempty dictionary; unknown characters keep their original lookup
+semantics. The extra index costs 1,532 bytes per dictionary. The release-mode
+`dictionary_bucket_lookup_benchmark` compares the full binary search with the
+indexed search over identical English and Russian hit, prefix and miss queries.

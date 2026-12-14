@@ -1,11 +1,16 @@
 //! Compact dictionary storage: adjacent words share their boundary offset.
 
+mod buckets;
+use buckets::Buckets;
+use std::ops::Range;
+
 pub(super) struct Dictionary {
     text: String,
     /// Sorted words share boundaries; the last offset is the end of the text.
     offsets: Vec<u32>,
     /// Zipf frequencies times 10, in word order.
     zipf: Vec<u8>,
+    buckets: Buckets,
 }
 
 impl Dictionary {
@@ -31,6 +36,7 @@ impl Dictionary {
             text: joined,
             offsets,
             zipf: words.iter().map(|&(_, z)| z).collect(),
+            buckets: Buckets::new(&words),
         }
     }
 
@@ -42,9 +48,9 @@ impl Dictionary {
         self.offsets.len() - 1
     }
 
-    fn partition_point(&self, mut pred: impl FnMut(&str) -> bool) -> usize {
-        let mut low = 0;
-        let mut high = self.len();
+    fn partition_point(&self, range: Range<usize>, mut pred: impl FnMut(&str) -> bool) -> usize {
+        let mut low = range.start;
+        let mut high = range.end;
         while low < high {
             let mid = low + (high - low) / 2;
             if pred(self.word(mid)) {
@@ -57,9 +63,11 @@ impl Dictionary {
     }
 
     fn find(&self, word: &str) -> Option<usize> {
-        self.partition_point(|w| w <= word)
+        let range = self.buckets.range(word);
+        let start = range.start;
+        self.partition_point(range, |w| w <= word)
             .checked_sub(1)
-            .filter(|&i| self.word(i) == word)
+            .filter(|&i| i >= start && self.word(i) == word)
     }
 
     pub(super) fn contains(&self, word: &str) -> bool {
@@ -71,10 +79,18 @@ impl Dictionary {
     }
 
     pub(super) fn starts_word(&self, start: &str) -> bool {
-        let i = self.partition_point(|w| w < start);
-        i < self.len() && self.word(i).starts_with(start)
+        if start.is_empty() {
+            return self.len() != 0;
+        }
+        let range = self.buckets.range(start);
+        let end = range.end;
+        let i = self.partition_point(range, |w| w < start);
+        i < end && self.word(i).starts_with(start)
     }
 }
 
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+mod search_tests;
