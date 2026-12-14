@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **CI** run each lookup benchmark once, sequentially, so timing checks do not repeat or compete for CPU.
+
 - Format the new caret recovery module declaration so Checks can run the regression tests.
 
 - **First word in a new chat** recover the whole word across repeated focus notifications, consume ready caret replies before judging the next key, and ignore non-word events during a busy state borrow.

@@ -19,6 +19,10 @@ Each push to `main` runs Checks and builds a release beside them. The release pu
 
 ## Changes
 
+## Update 2026-12-15: lookup benchmark checks
+
+- **Checks** run the three ignored lookup benchmarks with one release-mode filter and one test thread. Previously the forward-layout filter also matched the reverse-layout test, which ran again in a separate command. All three benchmark assertions remain required; sequential execution avoids competing measurements.
+
 ## Update 2026-12-15: calendar versions
 
 - **Version** the Windows build helper stamps both Cargo packages and their lock entries from the Sydney date and sequence, builds with the lockfile, verifies the executable version and restores the original files. Local installs use sequence zero; the Release workflow supplies its tag. The binary decodes Cargo's three-component version to the same four-component Android format.

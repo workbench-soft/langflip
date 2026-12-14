@@ -42,9 +42,8 @@ description = "Lint, format check and test, the same steps CI runs"
 depends = ["lint"]
 run = [
   "cargo test --workspace",
-  "cargo test -p langflip-core --release layout_lookup_benchmark -- --ignored --nocapture",
-  "cargo test -p langflip-core --release alphabet_lookup_benchmark -- --ignored --nocapture",
-  "cargo test -p langflip-core --release reverse_layout_lookup_benchmark -- --ignored --nocapture",
+  # Run each lookup benchmark once and avoid timing contention between benchmarks.
+  "cargo test -p langflip-core --release lookup_benchmark -- --ignored --nocapture --test-threads=1",
   # clippy in place of cargo check, so a warning in the macOS code fails as it does on Windows.
   "cargo clippy -p langflip --all-targets --target aarch64-apple-darwin -- -D warnings",
   "mise run settings-browser",
