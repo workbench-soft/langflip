@@ -29,10 +29,8 @@ fn reverse_index_matches_previous_lookup() {
     }
     assert!(strokes_for("hello日", Lang::En).is_none());
     assert!(strokes_for("привет!", Lang::Ru).is_none());
-    assert_eq!(
-        strokes_for("Ёж42", Lang::Ru),
-        "Ёж42".chars().map(|c| linear(c, Lang::Ru)).collect()
-    );
+    let expected: Option<Vec<Stroke>> = "Ёж42".chars().map(|c| linear(c, Lang::Ru)).collect();
+    assert_eq!(strokes_for("Ёж42", Lang::Ru), expected);
 }
 
 fn measure(lookup: impl Fn(char, Lang) -> Option<Stroke>, chars: &[char], lang: Lang) -> Duration {
