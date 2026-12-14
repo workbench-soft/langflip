@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Settings recovery** pause correction and keep the known exceptions if the settings file disappears during a reload.
+
 - **First words after changing fields** discard outdated Windows caret reads so previous text cannot disable automatic correction of a new word.
 
 - **CI** Format the Settings browser task without changing its commands or checks.
