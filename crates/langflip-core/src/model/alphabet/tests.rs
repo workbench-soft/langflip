@@ -8,11 +8,7 @@ const RU: &str = "абвгдеёжзийклмнопрстуфхцчшщъыьэ
 
 fn indices(alphabet: &str) -> (HashMap<char, usize>, CharIndex) {
     let chars: Vec<_> = alphabet.chars().collect();
-    let before = chars
-        .iter()
-        .enumerate()
-        .map(|(i, &c)| (c, i + 1))
-        .collect();
+    let before = chars.iter().enumerate().map(|(i, &c)| (c, i + 1)).collect();
     (before, CharIndex::new(&chars))
 }
 
