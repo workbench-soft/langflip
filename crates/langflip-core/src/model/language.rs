@@ -1,11 +1,11 @@
+use super::alphabet::CharIndex;
 use super::dictionary::Dictionary;
-use std::collections::HashMap;
 
 /// The log probability one character outside the alphabet adds. It sits below any real triple.
 const UNKNOWN_CHAR: f32 = -9.0;
 
 pub struct LangModel {
-    pub(super) index: HashMap<char, usize>,
+    pub(super) index: CharIndex,
     pub(super) size: usize,
     pub(super) log_probs: Vec<f32>,
     pub(super) dictionary: Dictionary,
@@ -32,8 +32,8 @@ impl LangModel {
         for c in word.chars().map(Some).chain(end) {
             let code = match c {
                 None => 0,
-                Some(c) => match self.index.get(&c) {
-                    Some(&i) => i,
+                Some(c) => match self.index.get(c) {
+                    Some(i) => i,
                     None => {
                         // A punctuation mark breaks the word, so the next letter starts afresh.
                         total += UNKNOWN_CHAR;

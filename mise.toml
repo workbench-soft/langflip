@@ -43,6 +43,7 @@ depends = ["lint"]
 run = [
   "cargo test --workspace",
   "cargo test -p langflip-core --release layout_lookup_benchmark -- --ignored --nocapture",
+  "cargo test -p langflip-core --release alphabet_lookup_benchmark -- --ignored --nocapture",
   # clippy in place of cargo check, so a warning in the macOS code fails as it does on Windows.
   "cargo clippy -p langflip --all-targets --target aarch64-apple-darwin -- -D warnings",
   "mise run settings-browser",

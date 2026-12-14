@@ -4,9 +4,11 @@ use std::collections::HashMap;
 
 use crate::layout::Lang;
 
+mod alphabet;
 mod dictionary;
 mod language;
 mod reader;
+use alphabet::CharIndex;
 use dictionary::Dictionary;
 pub use language::LangModel;
 use reader::Reader;
@@ -47,11 +49,7 @@ impl Model {
                 .collect();
             let dictionary = Dictionary::new(r.text()?);
             let short = Dictionary::new(r.text()?);
-            let index = alphabet
-                .iter()
-                .enumerate()
-                .map(|(i, &c)| (c, i + 1))
-                .collect();
+            let index = CharIndex::new(&alphabet);
             let model = LangModel {
                 index,
                 size,

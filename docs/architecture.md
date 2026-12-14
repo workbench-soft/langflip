@@ -116,6 +116,8 @@ Right after a fix, `Engine::reject` takes Backspace or Ctrl+Z (Cmd+Z) as a no: t
 
 ## The model file
 
+At runtime the alphabet maps ASCII and the main Cyrillic range directly to the model's character codes. Other alphabet characters retain a hash lookup. Code zero remains reserved for word boundaries; missing characters still receive the same unknown-character penalty. The model file format and scores do not change.
+
 `scripts/build_model.py` builds `model/langflip.model` from the `wordfreq` lists: the top 200,000 words per language train the triples, the top 100,000 of 4 letters or more form the dictionary. Words of 2 and 3 letters join it from a Zipf frequency of 4.5, words with digits such as `mp3` from 3.0, and the one letter words come from a list in the script (`a`, `i`; «а», «в», «и», «к», «о», «с», «у», «я»). Words of 1 to 3 letters outside the dictionary go to a second list from a Zipf of 1.0, for their frequency only.
 
 | Part                               | Format                                                                           |
