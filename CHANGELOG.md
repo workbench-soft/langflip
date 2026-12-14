@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Word scoring** use direct character codes for English and Russian letters, with the same model scores and unknown-character handling.
+
 - **Key lookup** use direct indexing instead of scanning the keyboard table for every key. English and Russian mappings stay unchanged.
 
 - **Settings recovery** pause correction and keep the known exceptions if the settings file disappears during a reload.
