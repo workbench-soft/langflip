@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Russian letter case** use the fixed Cyrillic alphabet for uppercase conversion instead of the general Unicode case lookup. Shift, Caps Lock and digits behave as before.
+
 - **Install instructions** follow the latest published calendar version instead of a hard-coded release number.
 
 - **Windows manifest version** use the same calendar version as the executable file and product metadata.

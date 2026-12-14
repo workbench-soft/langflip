@@ -119,7 +119,9 @@ impl Stroke {
     }
 }
 
+mod case;
 mod table;
+pub use case::char_for;
 use table::{row, stroke_for};
 
 /// True when the key types a letter in this layout.
@@ -134,23 +136,6 @@ pub fn is_letter(key: Key, lang: Lang) -> bool {
 /// of "don't".
 pub fn in_word(key: Key, lang: Lang) -> bool {
     is_letter(key, lang) || key.is_digit() || (lang == Lang::En && key == Key::Quote)
-}
-
-/// The character the stroke types in this layout. Caps Lock flips the case of letters only.
-pub fn char_for(stroke: Stroke, lang: Lang) -> char {
-    let &(_, en, en_shift, ru) = row(stroke.key);
-    let letter = is_letter(stroke.key, lang);
-    let upper = if letter {
-        stroke.shift ^ stroke.caps
-    } else {
-        stroke.shift
-    };
-    match lang {
-        Lang::En if upper => en_shift,
-        Lang::En => en,
-        Lang::Ru if upper => ru.to_uppercase().next().unwrap_or(ru),
-        Lang::Ru => ru,
-    }
 }
 
 /// The text the strokes type in this layout.
