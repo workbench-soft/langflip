@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Word lookup** search only the dictionary range matching the first UTF-8 byte, or Cyrillic character, when checking words and prefixes. Word ordering, duplicate frequencies and matching rules stay the same.
+
 - **Russian letter case** use the fixed Cyrillic alphabet for uppercase conversion instead of the general Unicode case lookup. Shift, Caps Lock and digits behave as before.
 
 - **Install instructions** follow the latest published calendar version instead of a hard-coded release number.
