@@ -452,3 +452,10 @@ platforms; compilation or a browser test does not establish those native states.
   - `langflip/src/windows/hooks.rs`, `focus_hooks.rs`, `polling.rs`: mark each hook call and run the check.
 - **Limits** a lost hook comes back at the next focus change: a click into another field or a switch to another window. Keys typed before that get no fix. The decision log notes each reset.
 - **Docs** `docs/features.md`, `docs/architecture.md`, CHANGELOG, TODO.md.
+
+### 2026-12-14 Windows autostart task serialization
+
+- **Why** the Windows autostart module mixes registry and process calls with the Task Scheduler XML and its encoding.
+- **Change** move the task document and UTF-16LE encoding into `autostart/task.rs`. Keep the Run key, task name, XML, repetition and process calls unchanged.
+- **Checks** retain the escaping test and check the byte order mark, Unicode text and the sign-in repetition without starting a task.
+- **Docs** update the architecture and changelog.

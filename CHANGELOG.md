@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Windows sign-in** the task document and its encoding can now be tested without creating a scheduled task. Sign-in behavior stays the same.
+
 - Keep the Settings language accessibility regression and platform parity documentation compatible with repository formatting checks.
 
 - Settings language names carry their own language codes so screen readers can choose the appropriate pronunciation.
