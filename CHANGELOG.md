@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Checks on fresh runners** keep the pinned lint tools installable when mise's embedded dependency resolver cannot resolve their package graph.
+
 - **CI** run each lookup benchmark once, sequentially, so timing checks do not repeat or compete for CPU.
 
 - Format the new caret recovery module declaration so Checks can run the regression tests.
