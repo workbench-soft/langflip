@@ -120,7 +120,7 @@ impl Stroke {
 }
 
 mod table;
-use table::{TABLE, row};
+use table::{row, stroke_for};
 
 /// True when the key types a letter in this layout.
 pub fn is_letter(key: Key, lang: Lang) -> bool {
@@ -160,23 +160,7 @@ pub fn text_for(strokes: &[Stroke], lang: Lang) -> String {
 
 /// The strokes that type this word in this layout, or None when a character has no key.
 pub fn strokes_for(word: &str, lang: Lang) -> Option<Vec<Stroke>> {
-    word.chars()
-        .map(|c| {
-            TABLE.iter().find_map(|&(key, en, en_shift, ru)| {
-                let (lower, upper) = match lang {
-                    Lang::En => (en, en_shift),
-                    Lang::Ru => (ru, ru.to_uppercase().next().unwrap_or(ru)),
-                };
-                if c == lower {
-                    Some(Stroke::new(key, false, false))
-                } else if c == upper {
-                    Some(Stroke::new(key, true, false))
-                } else {
-                    None
-                }
-            })
-        })
-        .collect()
+    word.chars().map(|c| stroke_for(c, lang)).collect()
 }
 
 /// The word the text ends with: the strokes that type it and its layout. None when the text ends

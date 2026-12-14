@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Caret word lookup** use a direct character-to-key index instead of scanning the keyboard table when reading existing text; preserve case and supported characters.
+
 - **First word in a new field** keep newly typed keys when a Windows focus notification arrives late, without changing password-field protection.
 
 - **Checks** restore word-scoring benchmark formatting without changing its measurements or test coverage.
