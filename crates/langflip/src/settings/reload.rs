@@ -30,7 +30,12 @@ impl Settings {
             self.version = None;
             return true;
         }
-        let next = Self::load_from(path);
+        self.reload_existing(path);
+        true
+    }
+
+    pub(super) fn reload_existing(&mut self, path: &Path) {
+        let next = Self::load_existing_from(path);
         if next.read_only {
             // Preserve known exclusions and word lists, but pause until the invalid file is repaired.
             self.enabled = false;
@@ -41,6 +46,5 @@ impl Settings {
         } else {
             *self = next;
         }
-        true
     }
 }

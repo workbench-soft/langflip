@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Settings recovery** pause correction and keep the known exceptions if the settings file disappears during a reload.
+
 - **Lower dictionary memory** adjacent words share a single boundary offset instead of storing two per word. Word matching and frequencies stay unchanged.
 
 - **First words after changing fields** discard outdated Windows caret reads so previous text cannot disable automatic correction of a new word.

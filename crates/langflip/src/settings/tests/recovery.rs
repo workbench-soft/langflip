@@ -78,3 +78,16 @@ fn a_failed_atomic_write_keeps_the_original_and_reports_failure() {
     assert_eq!(std::fs::read(&file.0).unwrap(), original);
     std::fs::remove_dir(blocked).unwrap();
 }
+
+#[test]
+fn a_disappearing_file_during_reload_is_not_recreated() {
+    let file = TempFile::new("disappearing-reload.toml");
+    std::fs::write(&file.0, "enabled = true\nexcluded_apps = [\"editor.exe\"]").unwrap();
+    let mut settings = Settings::load_from(&file.0);
+    std::fs::remove_file(&file.0).unwrap();
+    settings.reload_existing(&file.0);
+    assert!(!file.0.exists());
+    assert!(!settings.enabled);
+    assert!(settings.read_only);
+    assert!(settings.is_excluded("editor.exe"));
+}
