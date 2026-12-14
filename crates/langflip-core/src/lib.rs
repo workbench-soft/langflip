@@ -2,10 +2,10 @@
 //!
 //! The platform layer feeds key strokes in and applies each [`Fix`] it gets back.
 
+mod caret_recovery;
 pub mod decide;
 pub mod layout;
 pub mod model;
-mod caret_recovery;
 mod undo;
 
 use std::collections::{HashMap, HashSet};
