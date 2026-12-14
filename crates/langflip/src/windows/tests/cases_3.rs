@@ -69,3 +69,30 @@ fn keys_wait_behind_a_fix_while_the_state_is_in_use() {
     assert_eq!(HELD.take().len(), 1);
     PENDING.set(false);
 }
+
+#[test]
+fn late_caret_reads_cannot_turn_a_new_word_into_existing_text() {
+    start();
+    with_state(|s| {
+        let old = s.caret_id;
+        // A read started at the previous field must not restore its text.
+        drop_word(s, "window");
+        apply_caret_word(s, old, "Windows");
+        assert_eq!(s.engine.word_len(), 0);
+
+        // A read that was still in flight when Space ended the word is stale.
+        let old = s.caret_id;
+        on_key(s, &press(VK_SPACE.0.into(), 0x39), true);
+        apply_caret_word(s, old, "Windows");
+        assert_eq!(s.engine.word_len(), 0);
+        for key in [Key::R, Key::F, Key::R] {
+            s.engine.key(Stroke::new(key, false, false), Some(Lang::En));
+        }
+        assert_eq!(s.engine.end_word(Some(Lang::En)).unwrap().text, "как");
+
+        // A current read still protects genuinely existing text.
+        let current = s.caret_id;
+        apply_caret_word(s, current, "Windows");
+        assert_eq!(s.engine.word_len(), 7);
+    });
+}

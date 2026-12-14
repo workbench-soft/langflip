@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **First words after changing fields** discard outdated Windows caret reads so previous text cannot disable automatic correction of a new word.
+
 - **CI** Format the Settings browser task without changing its commands or checks.
 
 - **Faster Settings checks** download only the Chromium headless shell used by browser tests.
