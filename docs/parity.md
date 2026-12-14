@@ -6,3 +6,5 @@ This initial scoped record covers the shared Settings language picker. Other fea
 - Language metadata on all nine native language names: shared form source on Windows and macOS; runtime verification pending.
 
 The browser regression checks option language metadata and selection. Actual platform screen-reader pronunciation remains a separate acceptance check.
+
+- Delayed caret read invalidation: Windows only; macOS does not perform asynchronous UI Automation caret reads. Windows regression coverage added; runtime verification pending.

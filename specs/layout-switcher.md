@@ -34,7 +34,7 @@ The platform layer turns each key event into a key position named after the US k
 
 Space, Enter and Tab end a word. So do the sign keys, a sign in both layouts: `/`, `-`, `=`, `\` and a digit with Shift. A fix before a sign types the sign as the other layout gives it, so `ghbdtn&` turns into «привет?». Other keys (arrows, Esc, Delete) clear the word, and so do a mouse click, a shortcut with Ctrl, Alt or Win, and a switch to another window or field.
 
-A focus change inside the same app clears the word too, since some apps send one per key. When the text before the caret still ends with that word, the word goes on as if no focus change came.
+A focus change inside the same app clears the word too, since some apps send one per key. When the text before the caret still ends with that word, the word goes on as if no focus change came. A delayed Windows caret result is discarded when a word boundary, Backspace, manual fix or window change supersedes its request.
 
 ### The decision
 

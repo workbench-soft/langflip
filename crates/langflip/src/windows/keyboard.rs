@@ -7,6 +7,7 @@ pub(super) fn on_key(s: &mut State, info: &KBDLLHOOKSTRUCT, down: bool) -> bool 
     }
     let vk = VIRTUAL_KEY(info.vkCode as u16);
     if vk == VK_PAUSE {
+        s.caret_id += 1;
         return manual_fix(s);
     }
     if is_modifier(vk) {
@@ -19,6 +20,7 @@ pub(super) fn on_key(s: &mut State, info: &KBDLLHOOKSTRUCT, down: bool) -> bool 
         return false;
     }
     if !s.settings.enabled || s.skip_window || s.password {
+        s.caret_id += 1;
         s.engine.reset();
         s.engine.forget_fix();
         return false;
@@ -36,19 +38,21 @@ pub(super) fn on_key(s: &mut State, info: &KBDLLHOOKSTRUCT, down: bool) -> bool 
     }
     let extended = info.flags.0 & LLKHF_EXTENDED.0 != 0;
     let shift = pressed(VK_SHIFT);
-    // The numpad "/" shares the scan code of "/" and comes extended.
+    // Extended numpad "/" is not a layout sign.
     let sign = sign_for_scan(info.scanCode, shift).filter(|_| !extended);
     if s.skip_word {
+        s.caret_id += 1;
         s.skip_word = !matches!(vk, VK_SPACE | VK_RETURN | VK_TAB) && sign.is_none();
         s.engine.reset();
         return false;
     }
     if vk == VK_BACK {
+        s.caret_id += 1;
         s.engine.backspace(s.last_end_vk == VK_SPACE);
         return false;
     }
     if let Some(sign) = sign {
-        s.last_end_vk = vk;
+        end_caret_read(s, vk);
         let lang = layout(s);
         let keys = s.engine.word_len();
         let fix = s.engine.sign(sign, shift, lang);
@@ -62,7 +66,6 @@ pub(super) fn on_key(s: &mut State, info: &KBDLLHOOKSTRUCT, down: bool) -> bool 
         }
         return false;
     }
-    // A digit with Shift types other signs in each layout, so it clears the word below.
     let key = key_for_scan(info.scanCode).filter(|k| !extended && !(k.is_digit() && shift));
     if let Some(key) = key {
         let caps = unsafe { GetKeyState(VK_CAPITAL.0.into()) } & 1 != 0;
@@ -78,11 +81,10 @@ pub(super) fn on_key(s: &mut State, info: &KBDLLHOOKSTRUCT, down: bool) -> bool 
         return false;
     }
     if matches!(vk, VK_SPACE | VK_RETURN | VK_TAB) {
-        s.last_end_vk = vk;
+        end_caret_read(s, vk);
         let lang = layout(s);
         let keys = s.engine.word_len();
         let fix = s.engine.end_word(lang);
-        // The log keeps the decision, not the word.
         let erase = fix.as_ref().map(|f| f.erase);
         debug(format_args!(
             "word end in {lang:?}: {keys} keys, fix of {erase:?} keys"
