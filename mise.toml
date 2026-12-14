@@ -86,4 +86,8 @@ run = "pnpm install --frozen-lockfile"
 [tasks.settings-browser]
 description = "Exercise the real local settings server with disposable files, without keyboard hooks"
 depends = ["settings-install"]
-run = ["cargo build -p langflip", "pnpm exec playwright install --only-shell chromium", "pnpm test:settings"]
+run = [
+  "cargo build -p langflip",
+  "pnpm exec playwright install --only-shell chromium",
+  "pnpm test:settings",
+]

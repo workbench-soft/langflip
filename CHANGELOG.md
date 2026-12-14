@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **CI** Format the Settings browser task without changing its commands or checks.
+
 - **Faster Settings checks** download only the Chromium headless shell used by browser tests.
 
 - Keep the Windows sign-in encoding regression test compatible with the current Rust lint checks.
