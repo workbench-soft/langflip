@@ -63,6 +63,11 @@ On macOS, allow Langflip (or the terminal running it) in System Settings, Privac
 | `mise run eval`  | false fixes and misses of the model on `model/testset.tsv`                                                           |
 | `mise run smoke` | Windows only: runs Langflip and types into a test window. Close Punto Switcher first, and don't type for 10 seconds. |
 
+`mise run e2e` builds the real settings server and checks edit, save, recovery,
+invalid configuration and permission states in Chromium at desktop and narrow
+widths in both themes. It uses disposable settings without keyboard hooks;
+`mise run smoke` remains a separate native keyboard check.
+
 ## Build and release
 
 ```bash
