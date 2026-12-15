@@ -28,9 +28,20 @@ thread_local! {
 /// another process. A second borrow there would panic, and a panic in a hook ends Langflip.
 /// The word that missed the key starts again at the next call.
 pub(super) fn with_state<R>(f: impl FnOnce(&mut State) -> R) -> Option<R> {
+    borrow_state(f, true)
+}
+
+/// Retryable notifications did not lose a key when their state borrow fails.
+pub(super) fn with_state_if_available<R>(f: impl FnOnce(&mut State) -> R) -> Option<R> {
+    borrow_state(f, false)
+}
+
+fn borrow_state<R>(f: impl FnOnce(&mut State) -> R, mark_missed: bool) -> Option<R> {
     STATE.with(|cell| {
         let Ok(mut state) = cell.try_borrow_mut() else {
-            MISSED.set(true);
+            if mark_missed {
+                MISSED.set(true);
+            }
             return None;
         };
         let s = state.as_mut()?;

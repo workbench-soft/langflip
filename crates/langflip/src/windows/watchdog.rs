@@ -40,7 +40,7 @@ pub(super) fn set_hooks() -> bool {
 /// Sets the hooks again when input reached Windows but not them.
 pub(super) fn check_hooks() {
     // An admin window in front gets its keys past the hooks.
-    if with_state(|s| s.above) != Some(false) {
+    if with_state_if_available(|s| s.above) != Some(false) {
         return;
     }
     let Some(input) = last_input() else {

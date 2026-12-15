@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **First word in a new chat** keep the word when a background caret notification or hook-health check arrives during a busy Windows state borrow.
+
 - **E2E** expose the real settings server browser journeys through `mise run e2e` and run that task in main Checks. Native keyboard smoke remains separate.
 
 - **Checks** restore dictionary lookup benchmark formatting so regression and performance checks can run.

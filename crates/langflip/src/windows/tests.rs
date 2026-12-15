@@ -16,6 +16,7 @@ pub(super) fn word_in_progress() -> bool {
 mod cases_1;
 mod cases_2;
 mod cases_3;
+mod cases_busy;
 mod cases_dispatch;
 mod cases_focus;
 
