@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Settings security** reject duplicate HTTP host, origin and content-length headers before reading or applying a settings request.
+
 - **First word in a new chat** keep the word when a background caret notification or hook-health check arrives during a busy Windows state borrow.
 
 - **E2E** expose the real settings server browser journeys through `mise run e2e` and run that task in main Checks. Native keyboard smoke remains separate.
