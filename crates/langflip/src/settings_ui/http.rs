@@ -51,14 +51,16 @@ pub(super) fn read(stream: &mut TcpStream, context: &Context) -> Result<Request,
     let path = first.next().ok_or(400_u16)?.to_owned();
     let mut host = None;
     let mut origin = None;
-    let mut size = 0;
+    let mut size = None;
     for line in lines.filter(|line| !line.is_empty()) {
         let (key, value) = line.split_once(':').ok_or(400_u16)?;
         match key.to_ascii_lowercase().as_str() {
-            "host" => host = Some(value.trim()),
-            "origin" => origin = Some(value.trim()),
-            "content-length" => size = value.trim().parse::<usize>().map_err(|_| 400_u16)?,
-            "transfer-encoding" => return Err(400),
+            "host" if host.is_none() => host = Some(value.trim()),
+            "origin" if origin.is_none() => origin = Some(value.trim()),
+            "content-length" if size.is_none() => {
+                size = Some(value.trim().parse::<usize>().map_err(|_| 400_u16)?);
+            }
+            "host" | "origin" | "content-length" | "transfer-encoding" => return Err(400),
             _ => {}
         }
     }
@@ -68,6 +70,7 @@ pub(super) fn read(stream: &mut TcpStream, context: &Context) -> Result<Request,
     if method != "GET" && origin != Some(format!("http://{}", context.host).as_str()) {
         return Err(403);
     }
+    let size = size.unwrap_or(0);
     if size > 2 * 1024 * 1024 {
         return Err(413);
     }
