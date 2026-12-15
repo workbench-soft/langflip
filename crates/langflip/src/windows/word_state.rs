@@ -53,7 +53,7 @@ fn request_caret(s: &State) {
 
 /// The text before the caret arrived. The word it ends with is the start of the next keys.
 pub(super) fn go_on_with_caret_word() {
-    with_state(apply_ready_caret);
+    with_state_if_available(apply_ready_caret);
 }
 
 /// A ready result can precede its posted wake-up message in the Windows queue.
