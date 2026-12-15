@@ -19,6 +19,10 @@ Each push to `main` runs Checks and builds a release beside them. The release pu
 
 ## Changes
 
+## Update 2026-12-15: common E2E entry point
+
+- **Checks** run `mise run check:core` and then `mise run e2e`. The local `mise run check` runs the same two tasks. The existing `settings-browser` task remains available and delegates to E2E. Settings browser checks use the compiled app and isolated configuration files; the native keyboard smoke remains separate.
+
 ## Update 2026-12-15: lookup benchmark checks
 
 - **Checks** run the three ignored lookup benchmarks with one release-mode filter and one test thread. Previously the forward-layout filter also matched the reverse-layout test, which ran again in a separate command. All three benchmark assertions remain required; sequential execution avoids competing measurements.
