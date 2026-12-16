@@ -2,19 +2,18 @@
 
 ## What it does for the person
 
-Each push to `main` runs Checks and builds a release beside them. The release publishes once Checks pass, so a fix reaches the updater without a person in the loop.
+Each code push to `main` runs Checks and builds a release beside them. A successful production build can publish to the updater independently of Checks.
 
 ## How it works: modules, files, data
 
-- **Runners** the repo is public, so its jobs run on GitHub runners at no cost and fork PRs stay off the PC. Checks and the build run on `windows-latest`, publish and cancel on `ubuntu-latest`.
-- **Checks** `.github/workflows/checks.yml` runs format, clippy, the tests and the macOS compile on pushes to `main` and on PRs. A push of Markdown or `docs/` only skips it.
-- **Release build** `.github/workflows/release.yml` starts on the same push and builds `Langflip-<version>-windows-x64.exe`. The build hands the exe and the tag to publish through the Actions cache. Its last step asks `release-gate.sh checks` for the Checks result once.
-- **Publish** both a successful build and the end of Checks reach the publisher. It reads current Checks before selecting a completed build and again before each write. An early callback leaves immediately; the producer's own publisher handles the later build completion. One publish runs at a time.
-- **Cancel** a failed Checks callback starts `release-gate.sh cancel`, which reads current Checks before each unfinished Release run. A healthy retry keeps running.
+- **Runners** Checks and the release build run on GitHub's `windows-latest`. Publish runs on `ubuntu-latest`.
+- **Checks** `.github/workflows/checks.yml` runs lint, tests and macOS compilation on main and on PRs when branch checks are enabled. ShellCheck covers the current release scripts and pre-push hook.
+- **Release build** `.github/workflows/release.yml` builds `Langflip-<version>-windows-x64.exe` and hands the exe and the tag to publish through the Actions cache.
+- **Publish** the publisher runs after its own build succeeds. It verifies the tag, source commit and executable, and checks that the commit is still current before each publication write. One publish runs at a time.
 
 ## Limits
 
-- **Docs only** a push of Markdown or `docs/` only builds, then publishes nothing, since no Checks run ends for it.
+- **Docs only** changes limited to Markdown and `docs/` run the separate Docs workflow.
 - **Token** the publish needs the `RELEASES_TOKEN` secret.
 
 ## Changes
