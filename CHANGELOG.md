@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Publish the verified build after assembly. Checks reports diagnostics independently. See [REL02](https://github.com/workbench-soft/workspace/blob/main/specs/release-check-independence.md).
+
 - **Settings security** reject duplicate HTTP host, origin and content-length headers before reading or applying a settings request.
 
 - **First word in a new chat** keep the word when a background caret notification or hook-health check arrives during a busy Windows state borrow.
