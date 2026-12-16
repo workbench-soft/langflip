@@ -5,6 +5,7 @@
 Langflip types a word again in the right layout while the person types it, and switches the layout for the rest of the word. When the first letters leave doubt, it waits for Space, Enter or Tab.
 
 - **Where** in any app, from the moment Langflip runs.
+- **First word after a window switch** on Windows, correction starts with the first key in the new window, even if its foreground notification arrives after that key.
 - **After a busy moment** Windows drops the keyboard hook of an app that answers too slowly, and says nothing. Langflip sees input that missed its hooks and sets them again at the next focus or window change, or within 2 s while the person types.
 - **Which words** any length, digits included, Russian ЙЦУКЕН or English US QWERTY.
 - **While typed** from the 4th letter, once the typed letters start no dictionary word of their layout and the same keys in the other layout start one there and score higher.

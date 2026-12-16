@@ -5,6 +5,7 @@ pub(super) fn reload_settings(s: &mut State) {
     if !s.settings.reload() {
         return;
     }
+    refresh_window_exclusion(s);
     s.engine.keep_words = s.settings.keep_set();
     s.engine.fix_words = s.settings.fix_set();
     if let Some(tray) = &s.tray {

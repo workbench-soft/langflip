@@ -44,12 +44,19 @@ pub(super) unsafe extern "system" fn win_event(
     check_hooks();
     if event == EVENT_SYSTEM_FOREGROUND {
         foreground_changed();
-    } else if event == EVENT_OBJECT_FOCUS {
+    } else if event == EVENT_OBJECT_FOCUS
+        && let Some(root) = foreground_root(hwnd)
+    {
         let password = unsafe { is_protected(hwnd, object, child) };
         debug(format_args!(
             "focus {hwnd:?} {object} {child} password {password}"
         ));
-        with_state(|s| update_focus(s, (hwnd.0 as isize, object, child), password, time));
+        with_state(|s| {
+            sync_foreground(s);
+            if s.foreground == Some(root) {
+                update_focus(s, (hwnd.0 as isize, object, child), password, time);
+            }
+        });
     }
 }
 

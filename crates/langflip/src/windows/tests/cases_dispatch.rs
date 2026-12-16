@@ -8,7 +8,7 @@ fn key_release_and_modifier_do_not_mark_a_word_as_missed() {
             .key(Stroke::new(Key::R, false, false), Some(Lang::En));
         assert!(!dispatch_key(&press(0x52, 0x13), false));
         assert!(!dispatch_key(&press(VK_SHIFT.0.into(), 0x2a), true));
-        assert!(!MISSED.get());
+        assert!(MISSED.get().is_none());
     });
     assert_eq!(with_state(|s| s.engine.word_len()), Some(1));
     assert_eq!(with_state(|s| s.skip_word), Some(false));
@@ -21,7 +21,7 @@ fn an_actual_missed_letter_still_prevents_a_partial_fix() {
         s.engine
             .key(Stroke::new(Key::R, false, false), Some(Lang::En));
         assert!(!dispatch_key(&press(0x46, 0x21), true));
-        assert!(MISSED.get());
+        assert!(MISSED.get().is_some());
     });
     assert_eq!(with_state(|s| s.engine.word_len()), Some(0));
     assert_eq!(with_state(|s| s.skip_word), Some(true));

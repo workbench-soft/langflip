@@ -40,7 +40,7 @@ A focus change inside the same app clears the word too, since some apps send one
 
 The first word in a new field follows the same layout rules as later words. Window and focus notifications can reach Langflip after the first key, particularly when a browser window is opening or switching.
 
-- [ ] **LF-FIRST-WORD-01** Associate each key with the live foreground window before tracking it. Late window notifications must not reset the same context again. Background focus notifications must not update the active context. A genuine window change must discard the previous word, caret request and pending layout expectation. Regression coverage must compare both words in both layouts and verify state isolation on a window change.
+- [x] **LF-FIRST-WORD-01** Associate each key with the live foreground window before tracking it. Late window notifications preserve the current word. Only focus events from the active window can update its context. A genuine window change discards the previous word, caret request and pending layout expectation. Windows regression cases compare the first two words in both layouts and verify state isolation on a window change.
 - [ ] **LF-FIRST-WORD-VERIFY** On the published Windows build, type immediately in a new ChatGPT conversation, another text field in the same browser and a native editor after switching windows. Compare the first and next word in both layout directions. Confirm the installed version and both autostart entries.
 
 ### The decision
