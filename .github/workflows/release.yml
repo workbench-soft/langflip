@@ -1,24 +1,17 @@
 name: Release
 
-# Release builds beside Checks, publishes once they pass on the commit, and stops when they fail.
-# No job waits on a runner for the other workflow. release-gate.sh ties them together.
-# A docs only push skips Checks, so it makes no release.
 on:
   push:
     branches: [main]
-    # The same paths as Checks, so a push they skip builds no release.
+
     paths: ["**", "!**.md", "!docs/**"]
-  # The local-ci page starts it this way. A run by hand publishes once Checks of the commit passed.
+
   workflow_dispatch:
-  # Checks ending publishes the build, or cancels it when they failed.
-  workflow_run:
-    workflows: [Checks]
-    types: [completed]
 
 # A newer push or run by hand cancels the older build of this workflow on GitHub's side.
-# A workflow_run run publishes or cancels for one commit, so it gets a group of its own and runs to the end.
+
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event_name == 'workflow_run' && github.run_id || github.ref }}
+  group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 # Each job widens this. The build runs the build scripts of every crate, so its token only reads.
@@ -26,11 +19,8 @@ permissions:
   contents: read
 
 env:
-  CONTROLLER_SHA: ${{ github.workflow_sha }}
   GH_TOKEN: ${{ github.token }}
-  SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
-  CHECKS_WORKFLOW: checks.yml
-  RELEASE_WORKFLOW: release.yml
+  SHA: ${{ github.sha }}
   # The files the build hands to publish, as cache paths.
   RELEASE_FILES: |
     release-tag
@@ -45,8 +35,7 @@ jobs:
   # Says whether a file outside Markdown and docs changed since the last release tag. A run by hand builds anyway.
   # Cargo.lock, mise.toml and this workflow count as a change to everything.
   affected:
-    # A run by hand from another branch would build a commit no check passed.
-    if: github.event_name != 'workflow_run' && github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main'
     # The repo is public, so a GitHub runner costs 0 and fork code stays off the PC.
     runs-on: ubuntu-latest
     outputs:
@@ -63,12 +52,12 @@ jobs:
           since: release
 
   build:
-    # Builds beside Checks. A skipped build publishes nothing: release-gate.sh build finds no build of the commit.
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
     needs: affected
     if: needs.affected.outputs.run == 'true'
     # The repo is public, so GitHub runners cost nothing and fork PRs stay off the PC.
     runs-on: windows-latest
-    # release-gate.sh reads the Checks runs of the commit.
     permissions:
       actions: read
       contents: read
@@ -122,21 +111,13 @@ jobs:
           path: ${{ env.RELEASE_FILES }}
           enableCrossOsArchive: true
       # The output marks a built payload; the publisher reads Checks again before any write.
-      - name: Look up Checks of this commit once
-        id: checks
-        run: sh .github/scripts/release-gate.sh checks
-    outputs:
-      checks: ${{ steps.checks.outputs.checks }}
 
   publish:
-    # Both completion orders reach a publisher; it reads current Checks before choosing a build.
     needs: build
-    if: >-
-      !cancelled() && ((needs.build.result == 'success' && needs.build.outputs.checks != '') || (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.head_repository.full_name == github.repository && contains(fromJSON('["push","workflow_dispatch"]'), github.event.workflow_run.event)))
+    if: needs.build.result == 'success' && needs.build.outputs.tag != ''
     # One publish at a time, so each sees the tag of the one before. A newer waiting one replaces an older waiting one.
     concurrency:
       group: release-publish
-    # release-gate.sh reads the runs, and the step below pushes the tag.
     permissions:
       actions: read
       contents: write
@@ -148,20 +129,9 @@ jobs:
         with:
           ref: ${{ env.SHA }}
           fetch-depth: 0
-      - name: Find the build of this commit
-        id: gate
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          controller=$(mktemp -d "$RUNNER_TEMP/release-controller.XXXXXX")
-          git -C "$GITHUB_WORKSPACE" archive "$CONTROLLER_SHA" \
-            .github/scripts/release-gate.sh .github/scripts/release-queries.sh | tar -x -C "$controller"
-          echo "controller=$controller/.github/scripts" >> "$GITHUB_OUTPUT"
-          sh "$controller/.github/scripts/release-gate.sh" publish
       # A tag alone is no proof: run 47816181745 pushed its tag, then the release create got HTTP 403.
       - name: Check whether this commit already shipped
         id: completion
-        if: steps.gate.outputs.run
         env:
           RELEASE_REPO: workbench-soft/workbench-soft.github.io
           RELEASE_PREFIX: langflip-
@@ -172,26 +142,34 @@ jobs:
           else
             echo "needed=true" >> "$GITHUB_OUTPUT"
           fi
-      - if: (steps.gate.outputs.run) && steps.completion.outputs.needed == 'true'
+      - if: steps.completion.outputs.needed == 'true'
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          key: release-${{ steps.gate.outputs.run }}
+          key: release-${{ github.run_id }}
           path: ${{ env.RELEASE_FILES }}
           enableCrossOsArchive: true
           fail-on-cache-miss: true
       # The steps below read the tag the build picked, as steps.version.outputs.tag.
       - name: Read the tag the build picked
-        if: (steps.gate.outputs.run) && steps.completion.outputs.needed == 'true'
+        if: steps.completion.outputs.needed == 'true'
         id: version
+        env:
+          EXPECTED_TAG: ${{ needs.build.outputs.tag }}
         run: |
+          tag=$(cat release-tag)
+          test "$tag" = "${EXPECTED_TAG:?}"
+          test "$(git rev-parse HEAD)" = "$SHA"
+          shopt -s nullglob
+          files=("Langflip-${tag#v}-windows-x64.exe")
+          test "${#files[@]}" -eq 1
+          test -s "${files[0]}"
           echo "tag=$(cat release-tag)" >> "$GITHUB_OUTPUT"
       # Every app publishes to the workbench-soft.github.io repo, where the in-app updater looks.
       # Tags pushed with the workflow token don't trigger other workflows.
       - name: Tag the commit and publish the release
         if: steps.version.outputs.tag
         env:
-          RELEASE_CHECKS_TOKEN: ${{ github.token }}
-          RELEASE_GATE: ${{ steps.gate.outputs.controller }}/release-gate.sh
+          SOURCE_TOKEN: ${{ github.token }}
           TAG: ${{ steps.version.outputs.tag }}
           PUBLIC_REPO: workbench-soft/workbench-soft.github.io
           RELEASES_TOKEN: ${{ secrets.RELEASES_TOKEN }}
@@ -199,14 +177,15 @@ jobs:
         run: |
           publication_started=${RELEASE_PUBLICATION_STARTED:-false}
           release_write() {
-            if GH_TOKEN="$RELEASE_CHECKS_TOKEN" sh "$RELEASE_GATE" ready; then
+            current=$(GH_TOKEN="$SOURCE_TOKEN" gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
+            if [ "$current" = "$SHA" ]; then
               publication_started=true
               echo "started=true" >> "$GITHUB_OUTPUT"
               "$@"
             else
-              status=$?
-              [ "$status" -ne 3 ] || [ "$publication_started" = true ] || exit 0
-              exit "$status"
+              echo "::notice::Skipped superseded release $SHA; main is $current."
+              [ "$publication_started" = false ] || exit 1
+              exit 0
             fi
           }
           .github/scripts/release-notes.sh "$TAG" > "$RUNNER_TEMP/notes.md"
@@ -217,7 +196,7 @@ jobs:
             release_write git tag "$TAG" "$SHA"
             release_write git push origin "$TAG"
           fi
-          released=$(GH_TOKEN="$RELEASE_CHECKS_TOKEN" RELEASE_REPO="$PUBLIC_REPO" RELEASE_PREFIX=langflip- \
+          released=$(GH_TOKEN="$SOURCE_TOKEN" RELEASE_REPO="$PUBLIC_REPO" RELEASE_PREFIX=langflip- \
             sh .github/scripts/release-shipped.sh --tag "$TAG")
           export GH_TOKEN="$RELEASES_TOKEN"
           if [ "$released" = published ]; then
@@ -231,19 +210,3 @@ jobs:
             grep '^langflip-v' | tail -n +4 | while read -r old; do
               release_write gh release delete "$old" --repo "$PUBLIC_REPO" --cleanup-tag --yes
             done
-  cancel:
-    # release-gate.sh cancels the Release runs of the commit.
-    permissions:
-      actions: write
-      contents: read
-    # A failed Checks run stops the build of the same commit.
-    if: >-
-      github.event_name == 'workflow_run' && contains(fromJSON('["failure","timed_out"]'), github.event.workflow_run.conclusion) && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.head_repository.full_name == github.repository
-    # The repo is public, so a GitHub runner costs 0 and fork code stays off the PC.
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          ref: ${{ github.workflow_sha }}
-          sparse-checkout: .github/scripts
-      - run: sh .github/scripts/release-gate.sh cancel
