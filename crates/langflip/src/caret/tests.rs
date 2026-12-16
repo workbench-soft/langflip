@@ -1,11 +1,19 @@
-use super::{Caret, decode_text};
+use super::{Caret, Reading, automation::decode_text};
 use std::sync::mpsc::channel;
 
 impl Caret {
     pub(crate) fn with_result(id: u64, text: &str) -> Self {
+        Self::with_reading(id, Reading::Settled(text.to_owned()))
+    }
+
+    pub(crate) fn with_early_result(id: u64, text: &str) -> Self {
+        Self::with_reading(id, Reading::Early(text.to_owned()))
+    }
+
+    fn with_reading(id: u64, reading: Reading) -> Self {
         let (requests, _) = channel();
         let (outbox, results) = channel();
-        outbox.send((id, text.to_owned())).unwrap();
+        outbox.send((id, reading)).unwrap();
         Self { requests, results }
     }
 }
