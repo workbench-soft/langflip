@@ -39,6 +39,9 @@ pub(super) struct State {
     pub(super) last_focus: (isize, i32, i32),
     /// Windows input timestamp of the first key in a fresh, tracked word.
     pub(super) word_started_at: Option<u32>,
+    /// The foreground window whose input context is currently tracked.
+    pub(super) foreground: Option<HWND>,
+    pub(super) foreground_app: Option<String>,
     /// The last window in front other than the taskbar, which a tray click brings to the front.
     pub(super) target: HWND,
     pub(super) switch: Option<Switch>,

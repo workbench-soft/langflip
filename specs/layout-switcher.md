@@ -36,6 +36,13 @@ Space, Enter and Tab end a word. So do the sign keys, a sign in both layouts: `/
 
 A focus change inside the same app clears the word too, since some apps send one per key. When the text before the caret still ends with that word, the word goes on as if no focus change came. A delayed Windows caret result is discarded when a word boundary, Backspace, manual fix or window change supersedes its request. A changed Windows focus notification whose event timestamp strictly precedes the first key of a fresh word keeps the tracked word and invalidates the old caret read. A protected field, an equal or later timestamp, and restored existing text still reset normally. Repeated focus resets can retain a longer candidate of at most 40 keys; only an exact word-boundary match from the current caret read restores it, including when the snapshot precedes some newly tracked keys. Ready replies are applied before the next word decision, without waiting for UI Automation. Key releases and modifier-only presses bypass the Windows engine borrow after replay handling. A busy state does not mark a key as missed when the caret-result notification or hook-health check cannot borrow it. The caret reply stays queued for the next key. A missed key or input-context change still takes the conservative reset path.
 
+### First-word parity on Windows
+
+The first word in a new field follows the same layout rules as later words. Window and focus notifications can reach Langflip after the first key, particularly when a browser window is opening or switching.
+
+- [x] **LF-FIRST-WORD-01** Associate each key with the live foreground window before tracking it. Late window notifications preserve the current word. Only focus events from the active window can update its context. A genuine window change discards the previous word, caret request and pending layout expectation. Windows regression cases compare the first two words in both layouts and verify state isolation on a window change.
+- [ ] **LF-FIRST-WORD-VERIFY** On the published Windows build, type immediately in a new ChatGPT conversation, another text field in the same browser and a native editor after switching windows. Compare the first and next word in both layout directions. Confirm the installed version and both autostart entries.
+
 ### The decision
 
 For each finished word the core builds 2 strings: as typed, and as the same keys give in the other layout. Each word of the model carries its Zipf frequency from `wordfreq`: 7 for «не», 3 for `git`, 0 for a word the lists lack.

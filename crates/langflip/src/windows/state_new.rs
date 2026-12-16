@@ -19,6 +19,8 @@ impl State {
             last_end_vk: VK_SPACE,
             last_focus: (0, 0, 0),
             word_started_at: None,
+            foreground: None,
+            foreground_app: None,
             target: HWND::default(),
             switch: None,
             tray,

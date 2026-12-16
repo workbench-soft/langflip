@@ -10,7 +10,7 @@ fn a_busy_caret_notification_leaves_the_reply_for_the_next_key() {
         lose_focus_word(s);
         s.caret = Caret::with_result(s.caret_id, "r");
         go_on_with_caret_word();
-        assert!(!MISSED.get());
+        assert!(MISSED.get().is_none());
     });
     with_state(|s| {
         apply_ready_caret(s);
@@ -40,7 +40,7 @@ fn a_busy_hook_health_check_keeps_the_first_word_in_both_layouts() {
             assert!(track_stroke(s, first, Some(lang), 100).is_none());
             screen.push(char_for(first, lang));
             check_hooks();
-            assert!(!MISSED.get());
+            assert!(MISSED.get().is_none());
         });
         with_state(|s| {
             assert_eq!(s.engine.word_len(), 1);

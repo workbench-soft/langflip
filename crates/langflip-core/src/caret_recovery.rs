@@ -3,6 +3,12 @@ use crate::{Engine, Lost};
 const MAX_CARET_CHARS: usize = 40;
 
 impl Engine {
+    /// A different window cannot recover a word or undo a fix from the old one.
+    pub fn forget_context(&mut self) {
+        self.lost = None;
+        self.forget_fix();
+    }
+
     /// Keep a longer candidate across repeated focus events, without assuming they came
     /// from the same field. Only a matching caret read can restore it.
     pub fn reset_for_focus(&mut self) {

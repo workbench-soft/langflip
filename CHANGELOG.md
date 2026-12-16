@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Keep the first word typed after opening or switching a Windows window, even when Windows reports the switch late.
+
 - Restore Checks by pointing ShellCheck at the release scripts still in use.
 
 - Publish the verified build after assembly. Checks reports diagnostics independently. See [REL02](https://github.com/workbench-soft/workspace/blob/main/specs/release-check-independence.md).

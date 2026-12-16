@@ -1,9 +1,8 @@
 use super::*;
 
-/// The executable name of the window in front, and whether it runs elevated.
-pub(super) unsafe fn foreground_process() -> (Option<String>, bool) {
+/// The executable name of this window, and whether it runs elevated.
+pub(super) unsafe fn window_process(hwnd: HWND) -> (Option<String>, bool) {
     unsafe {
-        let hwnd = GetForegroundWindow();
         let mut pid = 0;
         GetWindowThreadProcessId(hwnd, Some(&mut pid));
         let Ok(process) = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, pid) else {
