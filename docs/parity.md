@@ -12,3 +12,4 @@ The browser regression checks option language metadata and selection. Actual pla
 - Repeated Windows focus recovery and ready caret dispatch: Windows-specific events and UI Automation; the shared engine validates the candidate. macOS already skips key releases and does not use UI Automation. Native browser verification pending.
 - Busy caret notifications and hook-health checks: Windows only; both defer work without dropping tracked input. Actual missed keys and context changes retain their reset. Native browser verification pending.
 - First word after switching windows: Windows binds each key to the current foreground window, even before a WinEvent arrives. macOS uses the frontmost application. Native Windows browser verification pending.
+- Early confirmation of a tracked word after editor focus changes: Windows UI Automation only. Native Windows browser verification pending.

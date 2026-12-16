@@ -215,7 +215,7 @@ impl Engine {
     /// The text before the caret, read from the app after the caret moved. Its last word becomes
     /// the start of the word being typed. Returns the number of its keys and its layout.
     pub fn continue_word(&mut self, before_caret: &str) -> Option<(usize, Lang)> {
-        if self.restore_lost(before_caret) {
+        if self.finish_caret_recovery(before_caret) {
             return Some((self.buffer.len(), self.word_lang.unwrap_or(Lang::En)));
         }
         if !self.buffer.is_empty() {

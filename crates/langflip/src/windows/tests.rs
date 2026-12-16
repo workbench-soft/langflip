@@ -17,6 +17,7 @@ mod cases_1;
 mod cases_2;
 mod cases_3;
 mod cases_busy;
+mod cases_caret;
 mod cases_dispatch;
 mod cases_focus;
 

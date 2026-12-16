@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Confirm the start of the first word sooner when a Windows editor changes focus during typing.
+
 - Keep the first word typed after opening or switching a Windows window, even when Windows reports the switch late.
 
 - Restore Checks by pointing ShellCheck at the release scripts still in use.
