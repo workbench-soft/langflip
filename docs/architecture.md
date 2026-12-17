@@ -282,3 +282,11 @@ The choices that shape Langflip, the most costly to undo first.
   - **A hidden window found with `FindWindowW`** one more window and window class for one message.
   - **Opening the tray menu** `TrayIcon::show_menu` opens it at the mouse pointer, away from the shortcut, and the menu closes once focus moves.
 - **Cost to undo** low. `show.rs`, a few lines in `windows.rs` and the shortcut argument.
+
+## Design snapshot
+
+`design/vendor/wbs/` holds a read-only copy of the shared design tokens, guide
+and component catalog. The settings page serves `tokens.css` from the binary and loads it in its own low-priority CSS layer.
+`mise run design-check` verifies the copy offline and refuses a new raw color.
+The current product colors stay in `design/raw-values.json` as a baseline.
+Plan and progress: [DF02-LANGFLIP-01](https://github.com/workbench-soft/agent-skills-private/blob/main/specs/design-distribution.md#df02-wave2--remaining-app-repositories).

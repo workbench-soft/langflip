@@ -1,0 +1,7 @@
+---
+description: Load the design system before changing LangFlip UI
+globs: ['crates/langflip/src/settings_ui/web/**/*', 'design/**/*']
+alwaysApply: false
+---
+
+The agent MUST follow the design-system instructions in `AGENTS.md`.

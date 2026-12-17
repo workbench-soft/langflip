@@ -18,6 +18,10 @@ pub(super) fn answer(request: &Request, context: &Context) -> Response {
     };
     match (request.method.as_str(), path) {
         ("GET", "") => Response::asset("text/html", include_str!("web/index.html")),
+        ("GET", "design-tokens.css") => Response::asset(
+            "text/css",
+            include_str!("../../../../design/vendor/wbs/tokens.css"),
+        ),
         ("GET", "style.css") => Response::asset("text/css", include_str!("web/style.css")),
         ("GET", "app.js") => Response::asset("text/javascript", include_str!("web/app.js")),
         ("GET", "form.js") => Response::asset("text/javascript", include_str!("web/form.js")),

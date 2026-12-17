@@ -20,7 +20,7 @@ description = "Rebuild model/langflip.model and model/testset.tsv from wordfreq"
 run = "uv run --no-project --with wordfreq==3.1.1 python scripts/build_model.py"
 
 [tasks.lint]
-depends = ["settings-install"]
+depends = ["design-check", "settings-install"]
 description = "Lint and format check the Rust, the Python, the scripts and the docs"
 run = [
   "markdownlint-cli2",
@@ -107,3 +107,15 @@ run = [
   "pnpm exec playwright install --only-shell chromium",
   "pnpm test:settings",
 ]
+
+[tasks.design-check]
+description = "Verify the pinned design snapshot and the raw-color baseline"
+run = ["node design/vendor/wbs/verify.mjs", "node design/vendor/wbs/raw-values.mjs"]
+
+[tasks.design-sync]
+description = "Sync the design snapshot from the approved canonical source"
+usage = '''
+arg "<source>" help="Path to the canonical repository checkout"
+arg "<sha>" help="Approved full source commit SHA"
+'''
+run = 'node "{{usage.source}}/design/sync.mjs" . web "{{usage.sha}}"'
