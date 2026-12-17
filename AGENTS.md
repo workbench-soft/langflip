@@ -2,6 +2,15 @@
 
 The keywords MUST, MUST NOT, SHOULD, SHOULD NOT and MAY follow [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119).
 
+## Design system
+
+- The agent MUST read the [vendored design guide](design/vendor/wbs/DESIGN.md)
+  and the [canonical source](https://github.com/workbench-soft/agent-skills-private/blob/main/DESIGN.md) before changing UI.
+- The agent MUST load the [design-tools skill](https://github.com/workbench-soft/agent-skills-private/blob/main/skills/design-tools/SKILL.md) before running a design command.
+- The agent MUST run `mise run design-check` after a UI change, and
+  `mise run design-sync -- <source> <approved-sha>` to move the snapshot.
+  Files under `design/vendor/wbs/` MUST stay as the sync wrote them.
+
 ## Tooling
 
 - **mise** each command MUST run through mise: `mise run check`, `mise x -- cargo build -p langflip`.

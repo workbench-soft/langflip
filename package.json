@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "design:check": "node design/vendor/wbs/verify.mjs && node design/vendor/wbs/raw-values.mjs",
     "typecheck": "tsc -p browser/tsconfig.json && tsc -p crates/langflip/src/settings_ui/web/jsconfig.json",
     "test:settings": "node browser/settings.ts"
   },

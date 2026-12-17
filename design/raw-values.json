@@ -1,0 +1,6 @@
+{
+  "roots": [
+    "crates/langflip/src/settings_ui/web"
+  ],
+  "baseline": {}
+}

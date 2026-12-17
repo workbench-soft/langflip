@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Design system** Pin the shared design snapshot and check it, with the raw-color baseline, in lint and the build.
 - Confirm the start of the first word sooner when a Windows editor changes focus during typing.
 
 - Keep the first word typed after opening or switching a Windows window, even when Windows reports the switch late.
