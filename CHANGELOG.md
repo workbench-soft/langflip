@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Design system** Move the shared design snapshot to the approved revision `fd8fa469`.
 - **Design system** Pin the shared design snapshot and check it, with the raw-color baseline, in lint and the build.
 - Confirm the start of the first word sooner when a Windows editor changes focus during typing.
 
