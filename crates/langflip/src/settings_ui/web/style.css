@@ -21,7 +21,7 @@ h1 {
   font-size: 1.8rem;
 }
 h2 {
-  font-size: 1.25rem;
+  font-size: var(--wbs-typography-heading-small-size);
 }
 fieldset,
 #permissions {
@@ -33,17 +33,17 @@ fieldset,
 label {
   display: block;
   margin-top: 1rem;
-  font-weight: 600;
+  font-weight: var(--wbs-weight-semibold);
 }
 .check {
   display: flex;
   align-items: center;
   gap: 0.6rem;
-  min-height: 44px;
+  min-height: var(--wbs-size-control-minimum);
 }
 input[type="checkbox"] {
-  width: 24px;
-  height: 24px;
+  width: var(--wbs-size-icon-large);
+  height: var(--wbs-size-icon-large);
   flex: none;
 }
 textarea,
@@ -63,7 +63,7 @@ textarea {
   min-height: 6rem;
 }
 button {
-  min-height: 44px;
+  min-height: var(--wbs-size-control-minimum);
   padding: 0.6rem 1rem;
   margin: 0.3rem 0.3rem 0.3rem 0;
   font: inherit;

@@ -1,0 +1,70 @@
+{
+  "sourceRevision": "fd8fa469dcd279dad3017bf58d643e123474d75f",
+  "plan": {
+    "css": [
+      {
+        "selector": "h2",
+        "prop": "font-size",
+        "old": "1.25rem",
+        "role": "--wbs-typography-heading-small-size"
+      },
+      {
+        "selector": "label",
+        "prop": "font-weight",
+        "old": "600",
+        "role": "--wbs-weight-semibold"
+      },
+      {
+        "selector": ".check",
+        "prop": "min-height",
+        "old": "44px",
+        "role": "--wbs-size-control-minimum"
+      },
+      {
+        "selector": "input[type=\"checkbox\"]",
+        "prop": "width",
+        "old": "24px",
+        "role": "--wbs-size-icon-large"
+      },
+      {
+        "selector": "input[type=\"checkbox\"]",
+        "prop": "height",
+        "old": "24px",
+        "role": "--wbs-size-icon-large"
+      },
+      {
+        "selector": "button",
+        "prop": "min-height",
+        "old": "44px",
+        "role": "--wbs-size-control-minimum"
+      }
+    ]
+  },
+  "skipped": [
+    {
+      "prop": "margin",
+      "old": "0",
+      "reason": "Elevation roles rank layers. This value is a reset, a ratio, an opacity or a flex factor."
+    },
+    {
+      "prop": "padding",
+      "old": "1rem",
+      "reason": "Only typography roles have this rem size, and this property is a distance."
+    },
+    {
+      "prop": "margin-top",
+      "old": "1rem",
+      "reason": "Only typography roles have this rem size, and this property is a distance."
+    },
+    {
+      "prop": "padding",
+      "old": "0.75rem",
+      "reason": "Only typography roles have this rem size, and this property is a distance."
+    },
+    {
+      "prop": "min-height",
+      "old": "1.5rem",
+      "reason": "Only typography roles have this rem size, and this property is a distance."
+    }
+  ]
+}
