@@ -286,7 +286,7 @@ The choices that shape Langflip, the most costly to undo first.
 ## Design snapshot
 
 `design/vendor/wbs/` holds a read-only copy of the shared design tokens, guide
-and component catalog. The settings page serves `tokens.css` from the binary and loads it in its own low-priority CSS layer.
+and component catalog. The settings page serves `tokens.css` and `web-button.css` from the binary and loads them in a low-priority CSS layer. `style.css` gives the shared button the colors of the system.
 `mise run design-check` verifies the copy offline and refuses a new raw color.
 The current product colors stay in `design/raw-values.json` as a baseline.
 Plan and progress: [DF02-LANGFLIP-01](https://github.com/workbench-soft/agent-skills-private/blob/main/specs/design-distribution.md#df02-wave2--remaining-app-repositories).

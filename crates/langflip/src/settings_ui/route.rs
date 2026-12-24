@@ -22,6 +22,10 @@ pub(super) fn answer(request: &Request, context: &Context) -> Response {
             "text/css",
             include_str!("../../../../design/vendor/wbs/tokens.css"),
         ),
+        ("GET", "web-button.css") => Response::asset(
+            "text/css",
+            include_str!("../../../../design/vendor/wbs/web-button.css"),
+        ),
         ("GET", "style.css") => Response::asset("text/css", include_str!("web/style.css")),
         ("GET", "app.js") => Response::asset("text/javascript", include_str!("web/app.js")),
         ("GET", "form.js") => Response::asset("text/javascript", include_str!("web/form.js")),

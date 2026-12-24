@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Settings buttons** come from the shared design system, in the colors of the system.
 - **Design system** The settings page takes its sizes and text weights from the shared tokens. The look stays the same.
 - **Design system** Move the shared design snapshot to the approved revision `fd8fa469`.
 - **Design system** Pin the shared design snapshot and check it, with the raw-color baseline, in lint and the build.
