@@ -17,13 +17,20 @@
         <h2 id="permission-title" data-label="permissions">Allow keyboard access</h2>
         <p data-label="permissionHelp">Allow Langflip in both macOS panels, then check again.</p>
         <p id="permission-state" role="status"></p>
-        <button type="button" data-open="accessibility" data-label="accessibility">
+        <button
+          type="button"
+          class="wbs-button"
+          data-open="accessibility"
+          data-label="accessibility"
+        >
           Open Accessibility
         </button>
-        <button type="button" data-open="monitoring" data-label="monitoring">
+        <button type="button" class="wbs-button" data-open="monitoring" data-label="monitoring">
           Open Input Monitoring
         </button>
-        <button type="button" id="check" data-label="check">Check access again</button>
+        <button type="button" class="wbs-button" id="check" data-label="check">
+          Check access again
+        </button>
       </section>
       <form id="settings">
         <fieldset id="fields" disabled>
@@ -45,12 +52,14 @@
           <textarea id="keep_words" rows="4" aria-describedby="words-help"></textarea>
           <label for="fix_words" data-label="fix">Short words to correct</label>
           <textarea id="fix_words" rows="4" aria-describedby="words-help"></textarea>
-          <button type="submit" id="save" data-label="save">Save changes</button>
+          <button type="submit" class="wbs-button" id="save" data-label="save">Save changes</button>
         </fieldset>
       </form>
       <div class="actions">
-        <button type="button" id="reload" data-label="reload">Reload settings</button>
-        <button type="button" data-open="advanced" data-label="advanced">
+        <button type="button" class="wbs-button" id="reload" data-label="reload">
+          Reload settings
+        </button>
+        <button type="button" class="wbs-button" data-open="advanced" data-label="advanced">
           Advanced: edit settings file
         </button>
       </div>

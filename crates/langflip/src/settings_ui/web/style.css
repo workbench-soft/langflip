@@ -1,4 +1,5 @@
 @import "design-tokens.css" layer(wbs-design);
+@import "web-button.css" layer(wbs-design);
 :root {
   color-scheme: light dark;
   font:
@@ -62,18 +63,16 @@ textarea {
   resize: vertical;
   min-height: 6rem;
 }
-button {
-  min-height: var(--wbs-size-control-minimum);
-  padding: 0.6rem 1rem;
+/* The shared button in the colors of the system. */
+.wbs-button {
+  --wbs-color-surface: ButtonFace;
+  --wbs-color-text: ButtonText;
+  --wbs-color-border: ButtonText;
+  --wbs-color-muted: GrayText;
+  --wbs-color-focus: Highlight;
   margin: 0.3rem 0.3rem 0.3rem 0;
-  font: inherit;
-  cursor: pointer;
-  border: 1px solid ButtonText;
-  border-radius: 0.3rem;
-  background: ButtonFace;
-  color: ButtonText;
 }
-button:disabled {
+.wbs-button:disabled {
   cursor: wait;
 }
 :focus-visible {
