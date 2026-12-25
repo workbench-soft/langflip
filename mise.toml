@@ -103,6 +103,7 @@ run = "mise run e2e"
 description = "Exercise the real local settings server with disposable files, without keyboard hooks"
 depends = ["settings-install"]
 run = [
+  "pnpm a11y:check",
   "cargo build -p langflip",
   "pnpm exec playwright install --only-shell chromium",
   "pnpm test:settings",

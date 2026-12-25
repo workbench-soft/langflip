@@ -1,9 +1,22 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import { AxeBuilder } from "@axe-core/playwright";
+import type { RunOptions } from "axe-core";
 import type { Page } from "playwright";
+import { expect } from "vitest";
+
+/** Scans one state, checks that the page fits its window and saves the evidence of the state. */
+export async function auditWithEvidence(page: Page, options: RunOptions) {
+  const result = await new AxeBuilder({ page }).options(options).analyze();
+  const state = expect.getState().currentTestName ?? "Settings";
+  await recordEvidence(page, state, result.testEngine.version);
+  const fits = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
+  expect(fits, `${state}: horizontal overflow`).toBe(true);
+  return result;
+}
 
 /** Screens and browser timings come from the real Rust server with disposable settings. */
-export async function recordEvidence(page: Page, state: string, axeVersion: string) {
+async function recordEvidence(page: Page, state: string, axeVersion: string) {
   const theme = await page.evaluate(() =>
     matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light",
   );

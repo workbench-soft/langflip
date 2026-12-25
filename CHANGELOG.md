@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Settings checks** each state of the settings page has its own accessibility test, in both themes and at two widths. CI fails when a new state lacks one.
 - **Settings buttons** come from the shared design system, in the colors of the system.
 - **Design system** The settings page takes its sizes and text weights from the shared tokens. The look stays the same.
 - **Design system** Move the shared design snapshot to the approved revision `e984ef92`.

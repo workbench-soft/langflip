@@ -18,6 +18,12 @@ Each code push to `main` runs Checks and builds a release beside them. A success
 
 ## Changes
 
+## Update 2026-12-26: accessibility tests for each settings state (WBS-40)
+
+- **Suites** `browser/*.test.ts` replace `browser/settings.ts`. Vitest runs each settings state on its own server and page, in light and dark, at 1280 px and 390 px.
+- **Audit** `toBeAccessible()` of accessibility-checks 0.2.11 scans each state. The same step checks for sideways overflow and saves the screen and timings in `output/settings-browser`.
+- **Gate** `mise run e2e` runs `wbs-a11y check browser browser` first, so a state without its accessibility test fails Checks.
+
 ## Update 2026-12-15: common E2E entry point
 
 - **Checks** run `mise run check:core` and then `mise run e2e`. The local `mise run check` runs the same two tasks. The existing `settings-browser` task remains available and delegates to E2E. Settings browser checks use the compiled app and isolated configuration files; the native keyboard smoke remains separate.
