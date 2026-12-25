@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "scopes": [
+    {
+      "directory": "browser",
+      "mode": "browser"
+    }
+  ]
+}
