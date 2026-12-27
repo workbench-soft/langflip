@@ -4,6 +4,7 @@
 //! thread, and Windows drops a hook that keeps it waiting, so the call runs here instead.
 
 mod automation;
+mod retry;
 use automation::text_before_caret;
 
 use std::sync::mpsc::{Receiver, Sender, channel};
@@ -53,7 +54,8 @@ impl Caret {
                 let _ = PostThreadMessageW(main_thread, wake, WPARAM(0), LPARAM(0));
                 true
             };
-            while let Ok(first) = inbox.recv() {
+            let mut next = None;
+            while let Some(first) = next.take().or_else(|| inbox.recv().ok()) {
                 let request = inbox.try_iter().last().unwrap_or(first);
                 if request.confirm_early
                     && let Ok(Some(text)) = text_before_caret(&uia, true)
@@ -67,7 +69,13 @@ impl Caret {
                     .ok()
                     .flatten()
                     .unwrap_or_default();
-                if !publish(request.id, Reading::Settled(text)) {
+                let reading = retry::after_settle(request.confirm_early, text, || {
+                    if retry::superseded(&mut next, &inbox) {
+                        return None;
+                    }
+                    text_before_caret(&uia, true).ok().flatten()
+                });
+                if !publish(request.id, reading) {
                     return;
                 }
             }

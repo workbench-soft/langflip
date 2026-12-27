@@ -3,7 +3,12 @@ use langflip_core::layout::{char_for, strokes_for};
 
 #[test]
 fn the_first_word_can_be_fixed_before_the_settled_read() {
-    for (typed, expected, lang) in [("rfr", "как", Lang::En), ("пше", "git", Lang::Ru)] {
+    for (typed, expected, lang) in [
+        ("rfr", "как", Lang::En),
+        ("пше", "git", Lang::Ru),
+        ("ult", "где", Lang::En),
+        ("ytn", "нет", Lang::En),
+    ] {
         start();
         with_state(|s| {
             let strokes = strokes_for(typed, lang).unwrap();
