@@ -20,6 +20,18 @@ impl Caret {
 use windows::core::BSTR;
 
 #[test]
+fn page_text_cannot_supply_a_prefix_at_the_editor_start() {
+    use super::automation::inside_editor;
+
+    assert!(!inside_editor(0, -1));
+    assert!(!inside_editor(0, 0));
+    assert!(!inside_editor(-1, -1));
+    assert!(!inside_editor(1, 1));
+    assert!(inside_editor(1, -1));
+    assert!(inside_editor(1, 0));
+}
+
+#[test]
 fn preserves_utf16_caret_text() {
     for text in ["", "hello", "привет", "a😀б", "a\0b"] {
         assert_eq!(decode_text(&BSTR::from(text)), text);

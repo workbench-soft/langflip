@@ -26,6 +26,19 @@ pub(super) unsafe fn text_before_caret(
             TextPatternRangeEndpoint_Start,
         )?;
         range.MoveEndpointByUnit(TextPatternRangeEndpoint_Start, TextUnit_Character, -CHARS)?;
+        // Chromium can move the range past the editor into surrounding page text.
+        let document = pattern.DocumentRange()?;
+        let start = TextPatternRangeEndpoint_Start;
+        let end = TextPatternRangeEndpoint_End;
+        if !inside_editor(
+            range.CompareEndpoints(end, &document, start)?,
+            range.CompareEndpoints(end, &document, end)?,
+        ) {
+            return Ok(None);
+        }
+        if range.CompareEndpoints(start, &document, start)? < 0 {
+            range.MoveEndpointByRange(start, &document, start)?;
+        }
         let text = range.GetText(CHARS)?;
         if confirm_focus
             && !(element.CurrentHasKeyboardFocus()?.as_bool()
@@ -37,6 +50,11 @@ pub(super) unsafe fn text_before_caret(
         }
         Ok(Some(decode_text(&text)))
     }
+}
+
+/// The start of the editor has no preceding text, even if the page does.
+pub(super) fn inside_editor(from_start: i32, from_end: i32) -> bool {
+    from_start > 0 && from_end <= 0
 }
 
 pub(super) fn decode_text(text: &BSTR) -> String {
