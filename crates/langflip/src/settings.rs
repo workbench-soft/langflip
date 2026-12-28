@@ -12,10 +12,9 @@ pub struct Settings {
     pub enabled: bool,
     /// Executable names Langflip leaves alone, compared without case: `wow.exe`, `Terminal`.
     pub excluded_apps: Vec<String>,
-    /// Words to leave as typed. The second Undo of a word adds it, and so do Backspace and
-    /// Ctrl+Z right after a fix.
+    /// Words the person chose to leave as typed.
     pub keep_words: Vec<String>,
-    /// Words of 1 or 2 keys to fix. Shift+Pause on such a word adds it.
+    /// Words the person chose to convert.
     pub fix_words: Vec<String>,
     /// The menu language, such as `de`. None follows the system language.
     #[serde(skip_serializing_if = "Option::is_none")]

@@ -103,17 +103,13 @@ sequenceDiagram
 
 1. Langflip just fixed a word the person meant as typed, such as `vtnf` meant as a code name.
 2. The person presses Pause (Ctrl+F12 on macOS).
-3. Langflip puts the word back and switches the layout back. Before Space, the person can keep typing; no Space is inserted, and the complete word is counted when it ends. After Enter or Tab, Langflip only switches the layout back, so a chat doesn't send the word twice.
-4. The next time Langflip fixes the word again. A second Pause puts it back and adds it to the exceptions.
-5. The word shows in the tray menu under Exceptions («Исключения» in Russian). A click on it there removes it.
-6. Backspace or Ctrl+Z (Cmd+Z on macOS) as the first key after a fix adds the word to the exceptions at once. The key still does its job in the app. A click in the same window between the fix and the key changes nothing.
+3. Langflip restores the text and layout once. After Enter or Tab only the layout changes.
+4. For a permanent exception open Edit the lists and save the word under Leave as typed.
 
 ```mermaid
 flowchart LR
-    A[Fixed word] --> B[Pause] --> C{Second Undo of this word?}
-    C -- no --> D[Word as typed, fixed next time]
-    C -- yes --> E[Added to keep_words] --> F[Listed in the tray menu]
-    F -- click --> G[Removed, fixed again]
+    A[Fixed word] --> B[Pause] --> C[Restore once]
+    C --> D[Edit the lists] --> E[Save an exception]
 ```
 
 ## Edit the exceptions
@@ -133,7 +129,7 @@ flowchart LR
 1. The person typed `c` (too close in frequency to «с», so Langflip left it).
 2. The person presses Shift+Pause (Ctrl+Shift+F12 on macOS).
 3. Langflip converts it to «с» and switches the layout.
-4. A word of 1 or 2 keys joins `fix_words`, and Langflip fixes it on Space from then on.
+4. To convert future occurrences too, save the original word in Always fix.
 
 ```mermaid
 flowchart LR

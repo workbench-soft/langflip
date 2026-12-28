@@ -16,18 +16,6 @@ impl Settings {
             .any(|a| a.eq_ignore_ascii_case(app))
     }
 
-    /// Copies the words Undo, Backspace or Shift+Pause added back into the file.
-    pub fn store_lists(&mut self, keep: &HashSet<String>, fix: &HashSet<String>) {
-        let sorted = |words: &HashSet<String>| {
-            let mut list: Vec<String> = words.iter().cloned().collect();
-            list.sort();
-            list
-        };
-        self.keep_words = sorted(keep);
-        self.fix_words = sorted(fix);
-        self.save();
-    }
-
     /// Lets Langflip fix the word again: the person removed it in the tray menu.
     pub fn remove_keep_word(&mut self, word: &str) {
         let word = word.to_lowercase();

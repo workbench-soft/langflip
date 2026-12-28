@@ -34,21 +34,18 @@ fn undo_prefix(engine: &mut Engine) {
 }
 
 #[test]
-fn undo_counts_the_complete_word_at_its_boundary() {
+fn repeated_undo_changes_only_the_current_word() {
     let mut e = engine();
     undo_prefix(&mut e);
     type_keys(&mut e, "tn", Lang::En);
     assert!(e.end_word(Some(Lang::En)).is_none());
-    assert!(!e.take_lists_changed());
+    assert!(e.keep_words.is_empty() && e.fix_words.is_empty());
     undo_prefix(&mut e);
     type_keys(&mut e, "tn", Lang::En);
-    assert!(!e.take_lists_changed());
+    assert!(e.keep_words.is_empty() && e.fix_words.is_empty());
     assert!(e.end_word(Some(Lang::En)).is_none());
-    assert!(e.take_lists_changed());
-    assert!(e.keep_words.contains("ghbdtn"));
-    assert!(!e.keep_words.contains("ghbd"));
-    type_keys(&mut e, "ghbdtn", Lang::En);
-    assert!(e.end_word(Some(Lang::En)).is_none());
+    assert!(e.keep_words.is_empty() && e.fix_words.is_empty());
+    switched(&mut e);
 }
 
 #[test]
@@ -59,7 +56,7 @@ fn uncertain_visible_word_is_not_rewritten() {
         let key = layout::strokes_for("t", Lang::En).unwrap()[0];
         assert!(e.key(key, current).is_none());
         assert!(e.undo().is_none());
-        assert!(!e.take_lists_changed());
+        assert!(e.keep_words.is_empty() && e.fix_words.is_empty());
     }
 }
 
@@ -78,7 +75,7 @@ fn reset_or_deletion_abandons_pending_undo() {
         undo_prefix(&mut e);
         type_keys(&mut e, "tn", Lang::En);
         assert!(e.end_word(Some(Lang::En)).is_none());
-        assert!(!e.take_lists_changed());
+        assert!(e.keep_words.is_empty() && e.fix_words.is_empty());
     }
 }
 

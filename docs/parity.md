@@ -15,3 +15,5 @@ The browser regression checks option language metadata and selection. Actual pla
 - Editor boundaries apply to both Windows caret reads. macOS does not use UI Automation.
 - First word after switching windows: Windows binds each key to the current foreground window, even before a WinEvent arrives. macOS uses the frontmost application. Native Windows browser verification pending.
 - Early confirmation of a tracked word after editor focus changes: Windows UI Automation only. Native Windows browser verification pending.
+
+- Windows and macOS use explicit word list edits. Undo, deletion and conversion affect only the current text.

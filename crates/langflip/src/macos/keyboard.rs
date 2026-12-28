@@ -48,7 +48,7 @@ pub(super) fn on_key(s: &mut State, event: &CGEvent, down: bool) -> bool {
     let shortcut = control
         || flags.contains(CGEventFlags::CGEventFlagCommand)
         || flags.contains(CGEventFlags::CGEventFlagAlternate);
-    // Cmd+Z right after a fix: the person takes it back, and the word becomes an exception.
+    // Let the app handle Undo while clearing the last correction marker.
     if code == KeyCode::ANSI_Z && flags.contains(CGEventFlags::CGEventFlagCommand) {
         s.engine.reject();
     }

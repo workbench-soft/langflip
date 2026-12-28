@@ -5,17 +5,6 @@ mod caret_results;
 pub(super) use caret_results::apply_caret_word;
 pub(super) use caret_results::{apply_ready_caret, go_on_with_caret_word};
 
-/// Saves the word lists once the engine changed them: Undo, Backspace or Ctrl+Z after a fix,
-/// Shift+Pause on a short word.
-pub(super) fn save_lists(s: &mut State) {
-    if s.engine.take_lists_changed() {
-        s.settings
-            .store_lists(&s.engine.keep_words, &s.engine.fix_words);
-        show_keep_words(s);
-        show_problem(s);
-    }
-}
-
 /// Drops the word being typed, and logs why when it had keys.
 pub(super) fn drop_word(s: &mut State, why: &str) {
     s.caret_id += 1;

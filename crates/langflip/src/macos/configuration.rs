@@ -18,17 +18,6 @@ pub(super) fn show_language(s: &State) {
     }
 }
 
-/// Saves the word lists once the engine changed them: Undo, Backspace or Ctrl+Z after a fix,
-/// Shift+Pause on a short word.
-pub(super) fn save_lists(s: &mut State) {
-    if s.engine.take_lists_changed() {
-        s.settings
-            .store_lists(&s.engine.keep_words, &s.engine.fix_words);
-        show_keep_words(s);
-        show_problem(s);
-    }
-}
-
 /// Shows the words Langflip keeps in the tray menu.
 pub(super) fn show_keep_words(s: &State) {
     if let Some(tray) = &s.tray {

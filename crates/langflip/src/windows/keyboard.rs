@@ -23,7 +23,7 @@ pub(super) fn on_key(s: &mut State, info: &KBDLLHOOKSTRUCT, down: bool) -> bool 
         return false;
     }
     if pressed(VK_CONTROL) || pressed(VK_MENU) || pressed(VK_LWIN) || pressed(VK_RWIN) {
-        // Ctrl+Z right after a fix: the person takes it back, and the word becomes an exception.
+        // Let the app handle Undo while clearing the last correction marker.
         if pressed(VK_CONTROL) && !pressed(VK_MENU) && key_for_scan(info.scanCode) == Some(Key::Z) {
             debug(format_args!(
                 "ctrl+z, a fix just before {}",
