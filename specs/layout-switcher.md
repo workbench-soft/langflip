@@ -1,5 +1,9 @@
 # Layout switcher
 
+## One-pager
+
+Only an explicit edit changes a word list. Undo and manual conversion affect the current text once.
+
 ## What it does for the person
 
 Langflip fixes a word typed in the wrong keyboard layout. A person types `ghbdtn` with the English layout on, presses Space, and the word turns into «привет». Langflip then switches the layout to Russian for the next words.
@@ -35,6 +39,10 @@ The platform layer turns each key event into a key position named after the US k
 Space, Enter and Tab end a word. So do the sign keys, a sign in both layouts: `/`, `-`, `=`, `\` and a digit with Shift. A fix before a sign types the sign as the other layout gives it, so `ghbdtn&` turns into «привет?». Other keys (arrows, Esc, Delete) clear the word, and so do a mouse click, a shortcut with Ctrl, Alt or Win, and a switch to another window or field.
 
 A focus change inside the same app clears the word too, since some apps send one per key. When the text before the caret still ends with that word, the word goes on as if no focus change came. A delayed Windows caret result is discarded when a word boundary, Backspace, manual fix or window change supersedes its request. A changed Windows focus notification whose event timestamp strictly precedes the first key of a fresh word keeps the tracked word and invalidates the old caret read. A protected field, an equal or later timestamp, and restored existing text still reset normally. Repeated focus resets can retain a longer candidate of at most 40 keys; only an exact word-boundary match from the current caret read restores it, including when the snapshot precedes some newly tracked keys. Ready replies are applied before the next word decision, without waiting for UI Automation. Key releases and modifier-only presses bypass the Windows engine borrow after replay handling. A busy state does not mark a key as missed when the caret-result notification or hook-health check cannot borrow it. The caret reply stays queued for the next key. A missed key or input-context change still takes the conservative reset path.
+
+### Manual word lists
+
+- [ ] **LF-MANUAL-01** WBS-79, 2026-12-28. At 22fc43d ordinary edits silently save unwanted exceptions. Remove learning from the shared engine on Windows and macOS. Backspace, Ctrl+Z, repeated Undo and manual conversion must preserve both lists. Keep the existing list editor and tray removal. Preserve existing settings on upgrade. Test repeated corrections, explicit entries and persistence with mise run check. Update the empty menu hint and guides. This supersedes earlier automatic learning rules.
 
 ### First-word parity on Windows
 
