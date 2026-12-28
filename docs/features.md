@@ -10,11 +10,11 @@ Langflip types a word again in the right layout while the person types it, and s
 - **Which words** any length, digits included, Russian ЙЦУКЕН or English US QWERTY.
 - **While typed** from the 4th letter, once the typed letters start no dictionary word of their layout and the same keys in the other layout start one there and score higher.
 - **Words under 4 letters** change on Space, Enter, Tab or a sign, when the other layout gives a word at least 100 times as frequent: `z` turns into «я», `yt` into «не», `пше` into `git`. A dictionary word of 3 letters still wins over a typed string that is no word: `ytn` turns into «нет».
-- **Close calls** `c` and «с» differ less than that, so `c` stays. Shift+Pause on a word of 1 or 2 keys converts it and adds it to `fix_words`, and Langflip fixes it from then on.
+- **Close calls** Use manual conversion for one occurrence. Save a rule in Always fix for future occurrences.
 - **Signs** `?`, `!`, `/`, `-`, `=`, `\` and the other digit signs end a word as Space does. A fix types the sign as the new layout gives it: `rfr&` turns into «как?», `ghbdtn/` into «привет.».
 - **Digits** stay in the word: `ьз3` turns into `mp3`.
 - **When it keeps a word** the word as typed is in `keep_words`, or in the dictionary of its layout and not 1000 times rarer than the other word.
-- **Backspace or Ctrl+Z after a fix** the first key after a fix being Backspace, or Ctrl+Z (Cmd+Z on macOS), adds the word as typed to `keep_words` at once. The key still reaches the app. A focus event or a click inside the same window keeps this working. Another key, Undo or a switch to another window ends it.
+- **Editing** Backspace and Undo leave both word lists unchanged.
 - **Limits** a rare word outside the dictionary misses about 1.5% of the time in each language. About 1 rare word in 1000 typed right gets changed. About 1 rare short word in 100 typed right gets changed, such as `nj` into «то». `mise run eval` measures both.
 
 Spec: [layout-switcher](../specs/layout-switcher.md).
@@ -38,11 +38,10 @@ Spec: [layout-switcher](../specs/layout-switcher.md).
 
 ## Undo a fix
 
-Pause on Windows, Ctrl+F12 on macOS, right after a fix. The word comes back as typed and the layout switches back. The second Undo of the same word puts it into `keep_words`, and Langflip leaves it as typed from then on. On a Mac keyboard F12 takes fn as well, unless the top row is set to standard function keys.
+Pause on Windows or Ctrl+F12 on macOS restores the word and its layout once. Repeat as needed without adding an exception.
 
-- **Limits** a word still being typed can be restored while its visible text is known. No delimiter is sent, and the exception count is updated when the restored word ends. After a finished word, Undo works only before the next key press, click or window switch.
-- **After Enter or Tab** Enter may have sent a chat message and Tab moved the focus to the next field. So Undo and Convert after them type nothing: the layout switches back and the Undo still counts toward an exception.
-- **Count** Langflip counts the first Undo in memory only. A restart sets it back to 0.
+- **Limits** Langflip needs the visible text to undo a partial word. Undo sends no delimiter during typing.
+- **After Enter or Tab** Undo and Convert switch only the layout to avoid sending a message twice.
 
 Spec: [layout-switcher](../specs/layout-switcher.md).
 

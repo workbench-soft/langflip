@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Manual exceptions** Only words you save in Edit the lists become rules. Existing lists stay in place.
+
 - **Slow editors** Windows gives the editor more time to confirm the first letter after a focus change.
 - **First word in ChatGPT** Langflip on Windows now ignores page text before the message field.
 - **Settings checks** each state of the settings page has its own accessibility test, in both themes and at two widths. CI fails when a new state lacks one.

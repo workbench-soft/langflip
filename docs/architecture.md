@@ -30,7 +30,7 @@ flowchart TB
 - **`langflip-core::model`** reads `langflip.model`: per language an alphabet, a table of letter-triple log probabilities and a dictionary.
 - **`langflip-core::decide`** compares the word as typed with the same keys in the other layout.
 - **`langflip-core::Engine`** the word buffer, the last word for Undo and the manual fix, `keep_words` and `fix_words`.
-- **Undo** `langflip-core/src/undo.rs` restores a known active switched word and defers the exception count until its delimiter.
+- **Undo** The shared engine restores a known word without changing either list.
 - **`langflip::windows`** `WH_KEYBOARD_LL` and `WH_MOUSE_LL` hooks, `SetWinEventHook` for window and focus changes, `SendInput` for the fix. A 250 ms timer reads the layout for the tray icon for 2 s after each key, click or focus change, then stops. Windows sends no event to another process when a window switches its layout. `watchdog.rs` marks each hook call and compares it with `GetLastInputInfo` on each layout read and each focus or window event. Input more than 1 s past the last hook call means Windows dropped the hooks after a timeout, and `set_hooks` sets both again.
 - **`langflip::autostart`** Windows autostart: the Run key, and a Task Scheduler task through `schtasks.exe` for when Explorer skips the Run key. `autostart/task.rs` generates the task document and UTF-16 bytes without starting a process.
 - **`langflip::macos`** a session `CGEventTap`, `CGEvent` posts for the fix, Text Input Sources for the layout.
@@ -90,7 +90,7 @@ sequenceDiagram
 ## The decision
 
 1. The typed word in `keep_words`: keep.
-2. The typed word in `fix_words`, at any length: fix. Shift+Pause on a word under 3 keys (`SHORT_KEYS`) and the exceptions window fill it.
+2. A word in `fix_words` converts at the word boundary.
 3. Fewer than 4 letters (digits don't count), no score:
    - **Dictionary** fix when the swapped word of 3 keys or more is in its dictionary and the typed one isn't. `ytn` turns into «нет», `ьз3` into `mp3`.
    - **Frequency** fix when the swapped word is `SHORT_GAP` (2.0) Zipf more frequent than the typed one. A word of 2 or 3 letters needs a Zipf of `SHORT_ZIPF` (3.0), a word of 1 letter needs to be in the dictionary. `z` turns into «я», `пше` into `git`.
@@ -114,7 +114,7 @@ A word that was on screen before the caret gets no decision:
 4. A ready caret response is applied before the next letter, sign or delimiter even if its wake-up message is still queued. A focus interruption can request an immediate read that only confirms a tracked candidate in the still-focused element. The delayed read can also adopt existing text. A repeated focus reset retains a bounded longer candidate that still requires an exact caret suffix to recover.
 5. A reset in the same window keeps the dropped word with the text it has on screen. When the text before the caret still ends with that word, `continue_word` brings it back as it was, keys typed since then included. Chromium apps send a focus event in the middle of a word, and this keeps the word open to a decision.
 
-Right after a fix, `Engine::reject` takes Backspace or Ctrl+Z (Cmd+Z) as a no: the word as typed joins `keep_words`. After a switch while typed, the whole word joins once it ends. `take_lists_changed` tells the platform layer to save `keep_words` and `fix_words`. The fixed word stays in `fix_word` past `reset`, so a focus event inside the same window doesn't end Ctrl+Z. A key, Undo, Convert or `forget_context` on a Windows window change clears it.
+Only explicit list edits write exceptions. The keyboard hooks read the configured rules. Backspace and Undo can indicate ordinary editing, so the engine stores no learned words.
 
 ## The model file
 

@@ -32,7 +32,7 @@ fn undo_after_space_types_the_word_again() {
 }
 
 #[test]
-fn undo_after_enter_still_counts_toward_an_exception() {
+fn undo_after_enter_preserves_exceptions() {
     let mut e = fixed_word("ghbdtn");
     e.undo().unwrap().for_end_key(false);
     for s in layout::strokes_for("ghbdtn", Lang::En).unwrap() {
@@ -40,5 +40,5 @@ fn undo_after_enter_still_counts_toward_an_exception() {
     }
     e.end_word(Some(Lang::En));
     e.undo().unwrap().for_end_key(false);
-    assert!(e.keep_words.contains("ghbdtn"));
+    assert!(e.keep_words.is_empty());
 }

@@ -28,9 +28,7 @@ pub(super) fn dispatch_key(info: &KBDLLHOOKSTRUCT, down: bool) -> bool {
     }
     with_state(|s| {
         sync_foreground(s);
-        let swallow = on_key(s, info, down);
-        save_lists(s);
-        swallow
+        on_key(s, info, down)
     })
     .unwrap_or(false)
 }

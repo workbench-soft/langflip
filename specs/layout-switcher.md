@@ -1,5 +1,9 @@
 # Layout switcher
 
+## One-pager
+
+Only an explicit edit changes a word list. Undo and manual conversion affect the current text once.
+
 ## What it does for the person
 
 Langflip fixes a word typed in the wrong keyboard layout. A person types `ghbdtn` with the English layout on, presses Space, and the word turns into «привет». Langflip then switches the layout to Russian for the next words.
@@ -12,7 +16,7 @@ Langflip fixes a word typed in the wrong keyboard layout. A person types `ghbdtn
 ## User flows
 
 1. **Auto fix** the person types a word in the wrong layout and presses Space, Enter or Tab. Langflip erases the word, types it in the right layout, switches the layout and types the key the person pressed.
-2. **Undo** right after a fix the person presses Pause (Ctrl+F12 on macOS). Langflip puts the word back as typed, including before the word ends. The second Undo of the same complete word makes it an exception. After Enter or Tab, Undo only switches the layout back, since the message may be sent or the focus moved.
+2. **Undo** right after a fix the person presses Pause (Ctrl+F12 on macOS). Langflip puts the word back as typed, including before the word ends. Repeated Undo leaves the lists unchanged. After Enter or Tab, Undo only switches the layout back, since the message may be sent or the focus moved.
 3. **Manual fix** the person presses Shift+Pause (Ctrl+Shift+F12 on macOS). Langflip converts the last word to the other layout, whatever the model says.
 4. **Pause it** a left click on the tray icon turns fixing off and on, and the icon turns grey while off. The right click opens the menu: fixing on and off, start at login, Settings, quit.
 5. **Autostart** the first start turns on start at login, with no question. The menu turns it off.
@@ -35,6 +39,10 @@ The platform layer turns each key event into a key position named after the US k
 Space, Enter and Tab end a word. So do the sign keys, a sign in both layouts: `/`, `-`, `=`, `\` and a digit with Shift. A fix before a sign types the sign as the other layout gives it, so `ghbdtn&` turns into «привет?». Other keys (arrows, Esc, Delete) clear the word, and so do a mouse click, a shortcut with Ctrl, Alt or Win, and a switch to another window or field.
 
 A focus change inside the same app clears the word too, since some apps send one per key. When the text before the caret still ends with that word, the word goes on as if no focus change came. A delayed Windows caret result is discarded when a word boundary, Backspace, manual fix or window change supersedes its request. A changed Windows focus notification whose event timestamp strictly precedes the first key of a fresh word keeps the tracked word and invalidates the old caret read. A protected field, an equal or later timestamp, and restored existing text still reset normally. Repeated focus resets can retain a longer candidate of at most 40 keys; only an exact word-boundary match from the current caret read restores it, including when the snapshot precedes some newly tracked keys. Ready replies are applied before the next word decision, without waiting for UI Automation. Key releases and modifier-only presses bypass the Windows engine borrow after replay handling. A busy state does not mark a key as missed when the caret-result notification or hook-health check cannot borrow it. The caret reply stays queued for the next key. A missed key or input-context change still takes the conservative reset path.
+
+### Manual word lists
+
+- [x] **LF-MANUAL-01** WBS-79, 2026-12-28. At 22fc43d ordinary edits silently save unwanted exceptions. Remove learning from the shared engine on Windows and macOS. Backspace, Ctrl+Z, repeated Undo and manual conversion must preserve both lists. Keep the existing list editor and tray removal. Preserve existing settings on upgrade. Repeated corrections, manual entries and persistence passed mise run check in [#144](https://github.com/workbench-soft/langflip/pull/144). Update the empty menu hint and guides. This supersedes earlier automatic learning rules.
 
 ### First-word parity on Windows
 
@@ -92,8 +100,8 @@ A trailing key that is punctuation in one layout and a letter in the other (`hel
 
 - **`enabled`** fixing on or off.
 - **`excluded_apps`** apps Langflip leaves alone: the executable name on Windows (`wow.exe`), the app name on macOS (`Terminal`).
-- **`keep_words`** words to leave as typed. The second Undo adds to it, and so do Backspace and Ctrl+Z right after a fix.
-- **`fix_words`** words of 1 or 2 letters to fix. Shift+Pause on such a word adds to it.
+- **`keep_words`** words to leave as typed. Add these in Edit the lists.
+- **`fix_words`** words the person explicitly asks to fix.
 
 ## Limits
 
@@ -180,7 +188,7 @@ A trailing key that is punctuation in one layout and a letter in the other (`hel
   - `lib.rs`: `Engine::key` takes the current layout and returns a fix. The fix erases the typed letters, types them and the new key in the other layout, and switches the layout. One switch per word. Space then ends the word with no second decision, and Undo puts the whole word back.
   - `windows.rs`, `macos.rs`: a letter key can carry a fix, with no end key to retype. On Windows the held keys wait up to 100 ms for the layout switch to land before they replay.
   - `examples/evaluate.rs`: scores the whole path, typing each test word key by key.
-- **Limits** a rare word whose first letters start a word of the other language can switch early. Undo puts it back and keeps it from then on.
+- **Limits** a rare word whose first letters start a word of the other language can switch early. Undo restores it once.
 - **Docs** README, `docs/features.md`, `docs/user-flows.md`, `docs/architecture.md`, `CHANGELOG.md`.
 
 ### 2026-10-30 The tray switch keeps the layout in other windows
@@ -201,7 +209,7 @@ A trailing key that is punctuation in one layout and a letter in the other (`hel
   - `layout.rs`: the digit keys 1 to 9 and 0 join the word. They type the same digit in both layouts. A digit with Shift still clears the word, since Shift gives other signs in each layout.
   - `decide.rs`: the 4 letter minimum counts letters, not digits. Shorter words go by the dictionary only.
   - `windows.rs`, `macos.rs`: map the digit keys.
-- **Limits** a rare Russian word such as «ем» can turn English when its keys give a frequent English word (`tv`). Undo puts it back and keeps it. One letter words such as `c`, `d`, `j` typed alone in English turn Russian.
+- **Limits** a rare Russian word such as «ем» can turn English when its keys give a frequent English word (`tv`). Undo restores it once. One letter words such as `c`, `d`, `j` typed alone in English turn Russian.
 - **Docs** README, `docs/features.md`, `docs/architecture.md`, `CHANGELOG.md`.
 
 ### 2026-10-31 Install from the repo with a double click
